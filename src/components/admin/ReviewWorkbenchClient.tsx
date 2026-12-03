@@ -169,7 +169,7 @@ function buildMarkdownExport(detail: SessionDetailResponse): string {
     }
     lines.push(r.summary);
 
-    lines.push("", "## 二、能力维度评估（80/20 四维 MECE · BARS L1~L4）", "");
+    lines.push("", "## 二、能力维度评估（40/40/20 三维正交 · BARS L1~L4）", "");
     for (const d of CORE_EVALUATION_DIMENSIONS) {
       const val = r.scores?.[d.key];
       if (typeof val === "number") {
@@ -490,7 +490,7 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
           <div className="mb-3 flex items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-950">
             <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-indigo-600" />
             <span>
-              <strong>AI 正在按 80/20 四维 MECE 标准撰写正式面试评价...</strong>
+              <strong>AI 正在按 40/40/20 三维正交标准撰写正式面试评价...</strong>
               （已精简核心代码采样以加速推理，页面每 3 秒自动刷新）
             </span>
           </div>
@@ -563,7 +563,7 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                     : "等待生成 AI 面试评价"}
                 </h2>
                 <div className="text-[11px] text-slate-400">
-                  标准：80/20 四维 MECE（BARS L1~L4） · 目标职级：{targetLevelLabel}
+                  标准：40/40/20 三维正交（BARS L1~L4） · 目标职级：{targetLevelLabel}
                   {r?.model_info ? ` · ${r.model_info}` : ""}
                 </div>
               </div>
@@ -662,20 +662,20 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                     : "尚未生成 AI 面试评价"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  请确认控制台“AI 模型设置”已配置并点击右上角“重新生成面评”，系统将严格按下方 80/20 四维 MECE 标准输出对人的能力评价。
+                  请确认控制台“AI 模型设置”已配置并点击右上角“重新生成面评”，系统将严格按下方 40/40/20 三维正交标准输出对人的能力评价。
                 </p>
               </div>
             )}
 
-            {/* ALWAYS VISIBLE: 80/20 Four MECE Dimensions Matrix */}
+            {/* ALWAYS VISIBLE: 40/40/20 Three Orthogonal Dimensions Matrix */}
             <div className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold tracking-wide text-slate-500">
-                  能力维度评估（80% 人的根本思维能力 · 20% 工具与验证执行）
+                  三维正交能力评估（80% 人的根本能力 · 20% AI 协同与落地）
                 </h3>
-                <span className="text-[11px] text-slate-400">BARS L1~L4 行为锚定</span>
+                <span className="text-[11px] text-slate-400">思维 40% · 架构设计 40% · AI 协同 20%</span>
               </div>
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+              <div className="mt-2.5 grid gap-3 md:grid-cols-3">
                 {CORE_EVALUATION_DIMENSIONS.map((dim) => {
                   const val = hasAiEvaluation ? r?.scores?.[dim.key] : undefined;
                   const hasVal = typeof val === "number";
@@ -750,7 +750,7 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                       .filter(([k]) => !DIMENSION_META_MAP[k])
                       .map(([k, v]) => `${DIMENSION_LABEL_MAP[k] || k}: ${v}`)
                       .join(" · ")}
-                    （点击右上角“重新生成面评”即可升级为新版 80/20 四维 MECE）
+                    （点击右上角“重新生成面评”即可升级为新版 40/40/20 三维标准）
                   </div>
                 )}
             </div>

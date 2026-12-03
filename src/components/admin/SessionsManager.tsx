@@ -426,15 +426,15 @@ export function SessionsManager({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700">目标职级门槛（80/20 评判标准）</label>
+                  <label className="block text-xs font-medium text-slate-700">目标职级门槛（40/40/20 三维标准）</label>
                   <select
                     value={targetLevel}
                     onChange={(e) => setTargetLevel(e.target.value as TargetLevel)}
                     className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
-                    <option value="mid">初中级工程师（P5-P6 · 总分≥68 / D1≥70）</option>
-                    <option value="senior">高级工程师（P7 · 总分≥75 / D1-D3均≥70）</option>
-                    <option value="staff">资深 / 架构师（P8+ · 总分≥82 / D1-D3均≥80）</option>
+                    <option value="mid">初中级工程师（P5-P6 · 总分≥68 / D1≥70 / D2≥60）</option>
+                    <option value="senior">高级工程师（P7 · 总分≥75 / D1·D2均≥70）</option>
+                    <option value="staff">资深 / 架构师（P8+ · 总分≥82 / D1·D2均≥80）</option>
                   </select>
                 </div>
                 <div>

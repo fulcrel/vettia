@@ -479,14 +479,13 @@ describe("AI Interview Core Security & Lifecycle", () => {
     expect(parsed).toEqual({ ok: true, score: 88 });
   });
 
-  it("enforces 80/20 MECE weighted arithmetic, level thresholds, and R2/R4 hard red-lines", () => {
-    // R2: High D4 AI craft (100) must NEVER rescue broken fundamental logic (D1=45)
+  it("enforces 40/40/20 orthogonal weighted arithmetic, level thresholds, and R2/R4 hard red-lines", () => {
+    // R2: High D3 AI craft (100) must NEVER rescue broken fundamental thinking (D1=45)
     const r2Case = evaluateRubricVerdict({
       targetLevel: "mid",
       scores: {
-        problem_logic: 45,
-        abstraction_structure: 65,
-        systems_judgment: 65,
+        thinking_logic: 45,
+        architecture_design: 65,
         ai_verification: 100,
       },
       confidence: "HIGH",
@@ -494,7 +493,7 @@ describe("AI Interview Core Security & Lifecycle", () => {
       integrityRiskFlagged: false,
       modelRecommendation: "YES",
     });
-    expect(r2Case.weightedScore).toBe(66);
+    expect(r2Case.weightedScore).toBe(64);
     expect(r2Case.triggeredRedLines.some((r) => r.code === "R2")).toBe(true);
     expect(r2Case.finalRecommendation).toBe("NO");
 
@@ -502,9 +501,8 @@ describe("AI Interview Core Security & Lifecycle", () => {
     const r4Case = evaluateRubricVerdict({
       targetLevel: "senior",
       scores: {
-        problem_logic: 88,
-        abstraction_structure: 85,
-        systems_judgment: 86,
+        thinking_logic: 88,
+        architecture_design: 86,
         ai_verification: 80,
       },
       confidence: "LOW",
@@ -519,9 +517,8 @@ describe("AI Interview Core Security & Lifecycle", () => {
     const midPass = evaluateRubricVerdict({
       targetLevel: "mid",
       scores: {
-        problem_logic: 76,
-        abstraction_structure: 74,
-        systems_judgment: 75,
+        thinking_logic: 76,
+        architecture_design: 74,
         ai_verification: 78,
       },
       confidence: "HIGH",
@@ -535,9 +532,8 @@ describe("AI Interview Core Security & Lifecycle", () => {
     const staffFail = evaluateRubricVerdict({
       targetLevel: "staff",
       scores: {
-        problem_logic: 76,
-        abstraction_structure: 74,
-        systems_judgment: 75,
+        thinking_logic: 76,
+        architecture_design: 74,
         ai_verification: 78,
       },
       confidence: "HIGH",
