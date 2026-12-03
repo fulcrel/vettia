@@ -333,7 +333,7 @@ export function SessionsManager({
                           href={`/admin/sessions/${s.id}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
                         >
-                          复核详情
+                          查看面评
                           <ExternalLink className="h-3 w-3" />
                         </Link>
                       </div>
