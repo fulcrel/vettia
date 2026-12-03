@@ -54,6 +54,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
       candidate_name: session.candidate_name,
       candidate_role: session.candidate_role,
       candidate_email: session.candidate_email,
+      target_level: session.target_level || "senior",
       invite_expires_at: session.invite_expires_at,
       invite_redeemed_at: session.invite_redeemed_at,
       status: session.status,

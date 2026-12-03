@@ -11,6 +11,7 @@ import type {
   InterviewSessionRecord,
   ProblemRecord,
   ProblemSnapshot,
+  TargetLevel,
 } from "./types";
 
 export function toCandidateProblemView(snapshot: ProblemSnapshot): CandidateProblemView {
@@ -66,6 +67,7 @@ export function createInterviewSession(params: {
   candidateName: string;
   candidateRole?: string;
   candidateEmail?: string;
+  targetLevel?: TargetLevel;
   expiresInHours: number;
   durationMinutes?: number;
   adminId: string;
@@ -100,19 +102,22 @@ export function createInterviewSession(params: {
     duration_minutes: durationMinutes,
   };
 
+  const targetLevel: TargetLevel = params.targetLevel || "senior";
+
   inTransaction(() => {
     runSql(
       `INSERT INTO interview_sessions (
-         id, problem_id, problem_snapshot_json, candidate_name, candidate_role, candidate_email,
+         id, problem_id, problem_snapshot_json, candidate_name, candidate_role, candidate_email, target_level,
          invite_token_hash, invite_expires_at, status, duration_minutes, retention_expires_at,
          created_by, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?)`,
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?)`,
       sessionId,
       problem.id,
       JSON.stringify(snapshot),
       params.candidateName.trim(),
       (params.candidateRole || "").trim(),
       (params.candidateEmail || "").trim(),
+      targetLevel,
       sha256Hex(inviteToken),
       inviteExpiresAt,
       durationMinutes,
@@ -130,6 +135,7 @@ export function createInterviewSession(params: {
       meta: {
         problem_id: problem.id,
         candidate_name: params.candidateName.trim(),
+        target_level: targetLevel,
         expires_in_hours: params.expiresInHours,
       },
       ipAddress: params.ipAddress,

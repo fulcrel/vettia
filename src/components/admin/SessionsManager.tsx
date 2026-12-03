@@ -22,6 +22,7 @@ import {
   RECOMMENDATION_META,
   SESSION_STATUS_META,
 } from "@/lib/client/format";
+import { LEVEL_THRESHOLDS, type TargetLevel } from "@/lib/dimensions";
 import type { AdminProblem } from "./ProblemsManager";
 
 export interface AdminSessionListItem {
@@ -31,6 +32,7 @@ export interface AdminSessionListItem {
   candidate_name: string;
   candidate_role: string;
   candidate_email: string;
+  target_level?: TargetLevel;
   invite_expires_at: string;
   status: string;
   duration_minutes: number;
@@ -78,6 +80,7 @@ export function SessionsManager({
   const [candidateName, setCandidateName] = useState("");
   const [candidateRole, setCandidateRole] = useState("");
   const [candidateEmail, setCandidateEmail] = useState("");
+  const [targetLevel, setTargetLevel] = useState<TargetLevel>("senior");
   const [expiresInHours, setExpiresInHours] = useState(72);
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [creating, setCreating] = useState(false);
@@ -94,6 +97,7 @@ export function SessionsManager({
     setCandidateName("");
     setCandidateRole("");
     setCandidateEmail("");
+    setTargetLevel("senior");
     setExpiresInHours(72);
     setCreateError(null);
     setShowCreate(true);
@@ -112,6 +116,7 @@ export function SessionsManager({
           candidateName,
           candidateRole,
           candidateEmail,
+          targetLevel,
           expiresInHours: Number(expiresInHours),
           durationMinutes: Number(durationMinutes),
         }),
@@ -259,7 +264,12 @@ export function SessionsManager({
                 return (
                   <tr key={s.id} className="transition hover:bg-slate-50/70">
                     <td className="px-4 py-3.5">
-                      <div className="font-semibold text-slate-900">{s.candidate_name}</div>
+                      <div className="flex items-center gap-1.5 font-semibold text-slate-900">
+                        <span>{s.candidate_name}</span>
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          {LEVEL_THRESHOLDS[s.target_level || "senior"]?.label || "高级工程师"}
+                        </span>
+                      </div>
                       <div className="mt-0.5 text-[11px] text-slate-500">
                         {[s.candidate_role, s.candidate_email].filter(Boolean).join(" · ") || "—"}
                       </div>
@@ -414,15 +424,29 @@ export function SessionsManager({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-700">候选人邮箱（选填）</label>
-                <input
-                  type="email"
-                  placeholder="candidate@example.com"
-                  value={candidateEmail}
-                  onChange={(e) => setCandidateEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-                />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">目标职级门槛（80/20 评判标准）</label>
+                  <select
+                    value={targetLevel}
+                    onChange={(e) => setTargetLevel(e.target.value as TargetLevel)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="mid">初中级工程师（P5-P6 · 总分≥68 / D1≥70）</option>
+                    <option value="senior">高级工程师（P7 · 总分≥75 / D1-D3均≥70）</option>
+                    <option value="staff">资深 / 架构师（P8+ · 总分≥82 / D1-D3均≥80）</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700">候选人邮箱（选填）</label>
+                  <input
+                    type="email"
+                    placeholder="candidate@example.com"
+                    value={candidateEmail}
+                    onChange={(e) => setCandidateEmail(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">

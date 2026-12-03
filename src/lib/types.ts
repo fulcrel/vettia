@@ -10,6 +10,7 @@ export type SessionStatus =
   | "ABORTED";
 
 export type HumanDecision = "PENDING" | "PASS" | "HOLD" | "REJECT";
+export type TargetLevel = "mid" | "senior" | "staff";
 
 export type RecommendationLevel =
   | "STRONG_YES"
@@ -80,6 +81,7 @@ export interface InterviewSessionRecord {
   candidate_name: string;
   candidate_role: string;
   candidate_email: string;
+  target_level: TargetLevel;
   invite_token_hash: string;
   invite_expires_at: string;
   invite_redeemed_at: string | null;

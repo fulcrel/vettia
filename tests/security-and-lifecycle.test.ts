@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { computeSessionTiming } from "@/lib/auth";
 import { generateId, hashPassword, sha256Hex, verifyPassword } from "@/lib/crypto";
 import { closeDbForTests, queryAll, queryOne, runSql } from "@/lib/db";
+import { evaluateRubricVerdict } from "@/lib/dimensions";
 import { extractJsonFromLlmText, getStoredLlmConfig, isLlmReady, saveStoredLlmConfig } from "@/lib/llm";
 import { computeDataIntegrity, runPendingJobsOnce } from "@/lib/processor";
 import { checkRateLimit, resetRateLimitsForTests } from "@/lib/rate-limit";
@@ -469,5 +470,75 @@ describe("AI Interview Core Security & Lifecycle", () => {
 
     const parsed = extractJsonFromLlmText('Here is result:\n```json\n{"ok":true,"score":88}\n```');
     expect(parsed).toEqual({ ok: true, score: 88 });
+  });
+
+  it("enforces 80/20 MECE weighted arithmetic, level thresholds, and R2/R4 hard red-lines", () => {
+    // R2: High D4 AI craft (100) must NEVER rescue broken fundamental logic (D1=45)
+    const r2Case = evaluateRubricVerdict({
+      targetLevel: "mid",
+      scores: {
+        problem_logic: 45,
+        abstraction_structure: 65,
+        systems_judgment: 65,
+        ai_verification: 100,
+      },
+      confidence: "HIGH",
+      deliveryOffTopicOrEmpty: false,
+      integrityRiskFlagged: false,
+      modelRecommendation: "YES",
+    });
+    expect(r2Case.weightedScore).toBe(66);
+    expect(r2Case.triggeredRedLines.some((r) => r.code === "R2")).toBe(true);
+    expect(r2Case.finalRecommendation).toBe("NO");
+
+    // R4: Missing evidence (confidence=LOW) must cap recommendation to NEEDS_REVIEW even with great code scores
+    const r4Case = evaluateRubricVerdict({
+      targetLevel: "senior",
+      scores: {
+        problem_logic: 88,
+        abstraction_structure: 85,
+        systems_judgment: 86,
+        ai_verification: 80,
+      },
+      confidence: "LOW",
+      deliveryOffTopicOrEmpty: false,
+      integrityRiskFlagged: false,
+      modelRecommendation: "STRONG_YES",
+    });
+    expect(r4Case.triggeredRedLines.some((r) => r.code === "R4")).toBe(true);
+    expect(r4Case.finalRecommendation).toBe("NEEDS_REVIEW");
+
+    // Level thresholds: same scores pass mid, miss senior highlight (>=80), fail staff (>=80 each)
+    const midPass = evaluateRubricVerdict({
+      targetLevel: "mid",
+      scores: {
+        problem_logic: 76,
+        abstraction_structure: 74,
+        systems_judgment: 75,
+        ai_verification: 78,
+      },
+      confidence: "HIGH",
+      deliveryOffTopicOrEmpty: false,
+      integrityRiskFlagged: false,
+      modelRecommendation: "YES",
+    });
+    expect(midPass.levelPassed).toBe(true);
+    expect(midPass.finalRecommendation).toBe("YES");
+
+    const staffFail = evaluateRubricVerdict({
+      targetLevel: "staff",
+      scores: {
+        problem_logic: 76,
+        abstraction_structure: 74,
+        systems_judgment: 75,
+        ai_verification: 78,
+      },
+      confidence: "HIGH",
+      deliveryOffTopicOrEmpty: false,
+      integrityRiskFlagged: false,
+      modelRecommendation: "YES",
+    });
+    expect(staffFail.levelPassed).toBe(false);
+    expect(staffFail.finalRecommendation).toBe("NEEDS_REVIEW");
   });
 });

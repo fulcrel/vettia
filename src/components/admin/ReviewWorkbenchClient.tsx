@@ -34,7 +34,11 @@ import {
 import {
   CORE_EVALUATION_DIMENSIONS,
   DIMENSION_LABEL_MAP,
-  DIMENSION_SHORT_DESC_MAP,
+  DIMENSION_META_MAP,
+  LEVEL_THRESHOLDS,
+  scoreToBarsGrade,
+  type RubricVerdictResult,
+  type TargetLevel,
 } from "@/lib/dimensions";
 import type {
   DataIntegrityReport,
@@ -53,6 +57,7 @@ interface SessionDetailResponse {
     candidate_name: string;
     candidate_role: string;
     candidate_email: string;
+    target_level?: TargetLevel;
     invite_expires_at: string;
     invite_redeemed_at: string | null;
     status: string;
@@ -103,6 +108,7 @@ interface SessionDetailResponse {
       concerns?: string[];
       referenced_files?: string[];
       next_round_focus?: string[];
+      rubric_verdict?: RubricVerdictResult;
     };
     data_integrity?: DataIntegrityReport;
     model_info: string;
@@ -130,12 +136,16 @@ function buildMarkdownExport(detail: SessionDetailResponse): string {
   const decLabel = DECISION_META[s.human_decision]?.label || s.human_decision;
   const recLabel = r ? RECOMMENDATION_META[r.recommendation]?.label || r.recommendation : "暂无";
 
+  const levelLabel = LEVEL_THRESHOLDS[s.target_level || "senior"]?.label || "高级工程师";
+  const rv = r?.code_review?.rubric_verdict;
+
   const lines: string[] = [
     `# 技术一面面试评价 — ${s.candidate_name}${s.candidate_role ? `（${s.candidate_role}）` : ""}`,
     "",
     `- **考察题目**：${s.problem.title}`,
+    `- **目标职级门槛**：${levelLabel}`,
     `- **面试时间**：${formatDateTime(s.started_at)} ~ ${formatDateTime(s.submitted_at)}`,
-    `- **系统建议**：${recLabel}`,
+    `- **系统建议**：${recLabel}${rv ? `（80/20 加权总分 ${rv.weightedScore}/100 · 根本能力 ${rv.fundamentalScore} · 工具执行 ${rv.craftScore}）` : ""}`,
     `- **面试官最终拍板**：${decLabel}${s.human_notes ? `（${s.human_notes}）` : ""}`,
   ];
 
@@ -159,12 +169,21 @@ function buildMarkdownExport(detail: SessionDetailResponse): string {
       ),
     ];
     if (orderedKeys.length > 0) {
-      lines.push("", "## 二、六维核心能力评估", "");
+      lines.push("", "## 二、80/20 四维 MECE 能力评估（BARS L1~L4）", "");
       for (const k of orderedKeys) {
         const v = r.scores[k];
+        const meta = DIMENSION_META_MAP[k];
+        const grade = scoreToBarsGrade(v);
         const note = r.code_review?.dimension_notes?.[k];
-        lines.push(`- **${DIMENSION_LABEL_MAP[k] || k}**：${v} / 100${note ? ` — ${note}` : ""}`);
+        const weightTag = meta ? ` [权重 ${meta.weight}%]` : "";
+        lines.push(
+          `- **${DIMENSION_LABEL_MAP[k] || k}**${weightTag}：${grade}（${v}/100）${note ? ` — ${note}` : ""}`
+        );
       }
+    }
+    if (rv && rv.triggeredRedLines.length > 0) {
+      lines.push("", "## 硬红线触发记录", "");
+      for (const rl of rv.triggeredRedLines) lines.push(`- **${rl.title}**：${rl.detail}`);
     }
 
     if ((r.code_review?.highlights?.length || 0) > 0) {
@@ -402,11 +421,15 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
   };
   const decMeta = DECISION_META[s.human_decision] || DECISION_META.PENDING;
   const recMeta = r ? RECOMMENDATION_META[r.recommendation] : null;
+  const rubricVerdict = r?.code_review?.rubric_verdict;
+  const targetLevelLabel =
+    LEVEL_THRESHOLDS[s.target_level || "senior"]?.label || "高级工程师";
   const scoreValues = Object.values(r?.scores || {}).filter((v) => typeof v === "number");
   const avgScore =
-    scoreValues.length > 0
+    rubricVerdict?.weightedScore ??
+    (scoreValues.length > 0
       ? Math.round(scoreValues.reduce((a, b) => a + b, 0) / scoreValues.length)
-      : null;
+      : null);
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 pb-24">
@@ -517,20 +540,51 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                 </div>
 
                 {avgScore !== null && (
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center">
-                    <div className="text-[11px] text-slate-500">综合参考分</div>
-                    <div
-                      className={`mt-0.5 text-2xl font-extrabold ${
-                        avgScore >= 75
-                          ? "text-emerald-600"
-                          : avgScore >= 50
-                            ? "text-amber-600"
-                            : "text-rose-600"
-                      }`}
-                    >
-                      {avgScore}
-                      <span className="text-xs font-normal text-slate-400"> / 100</span>
+                  <div className="flex items-stretch gap-2">
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-center">
+                      <div className="text-[11px] text-slate-500">
+                        {rubricVerdict ? "80/20 加权总分" : "综合参考分"}
+                      </div>
+                      <div
+                        className={`mt-0.5 text-2xl font-extrabold ${
+                          avgScore >= 75
+                            ? "text-emerald-600"
+                            : avgScore >= 55
+                              ? "text-amber-600"
+                              : "text-rose-600"
+                        }`}
+                      >
+                        {avgScore}
+                        <span className="text-xs font-normal text-slate-400"> / 100</span>
+                      </div>
                     </div>
+                    {rubricVerdict && (
+                      <div className="flex flex-col justify-center rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-[11px] text-slate-600">
+                        <div>
+                          根本能力 (80%)：
+                          <strong className="font-mono text-slate-900">
+                            {rubricVerdict.fundamentalScore}
+                          </strong>
+                        </div>
+                        <div className="mt-0.5">
+                          工具执行 (20%)：
+                          <strong className="font-mono text-slate-900">
+                            {rubricVerdict.craftScore}
+                          </strong>
+                        </div>
+                        <div className="mt-1">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              rubricVerdict.levelPassed
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-rose-50 text-rose-700"
+                            }`}
+                          >
+                            {targetLevelLabel}：{rubricVerdict.levelPassed ? "达标" : "未达门槛"}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -578,13 +632,48 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                 </p>
               </div>
 
-              {/* Six Core Dimensions Assessment */}
+              {/* Hard Red-Lines & Level Gap Checks */}
+              {rubricVerdict &&
+                (rubricVerdict.triggeredRedLines.length > 0 ||
+                  rubricVerdict.levelGapReasons.length > 0) && (
+                  <div className="mt-5 space-y-2">
+                    {rubricVerdict.triggeredRedLines.map((rl) => (
+                      <div
+                        key={rl.code}
+                        className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
+                      >
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                        <div>
+                          <div className="font-bold">{rl.title}</div>
+                          <div className="mt-0.5 opacity-90">{rl.detail}</div>
+                        </div>
+                      </div>
+                    ))}
+                    {rubricVerdict.levelGapReasons.length > 0 && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+                        <div className="font-semibold">
+                          与【{targetLevelLabel}】过线门槛的差距：
+                        </div>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px]">
+                          {rubricVerdict.levelGapReasons.map((reason, idx) => (
+                            <li key={idx}>{reason}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              {/* 80/20 Four MECE Dimensions Assessment with BARS L1-L4 */}
               {Object.keys(r.scores || {}).length > 0 && (
                 <div className="mt-6">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-xs font-bold tracking-wide text-slate-500">
-                      六维核心能力评估（逻辑 / 架构决策 / 抽象 / 系统化 / 结构化 / AI 协同）
+                      80/20 四维 MECE 能力评估（BARS L1~L4 行为锚定）
                     </h3>
+                    <span className="text-[11px] text-slate-400">
+                      根本思维 80%（D1 30% · D2 25% · D3 25%） / 工具执行 20%（D4）
+                    </span>
                   </div>
                   <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                     {[
@@ -596,19 +685,52 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                       ),
                     ].map((key) => {
                       const val = r.scores[key];
+                      const meta = DIMENSION_META_MAP[key];
                       const label = DIMENSION_LABEL_MAP[key] || key;
-                      const shortDesc = DIMENSION_SHORT_DESC_MAP[key];
+                      const grade = scoreToBarsGrade(val);
                       const note = r.code_review?.dimension_notes?.[key];
                       const barColor =
-                        val >= 75 ? "bg-emerald-500" : val >= 50 ? "bg-amber-500" : "bg-rose-500";
+                        val >= 85
+                          ? "bg-emerald-600"
+                          : val >= 70
+                            ? "bg-emerald-500"
+                            : val >= 50
+                              ? "bg-amber-500"
+                              : "bg-rose-500";
+                      const gradeBadgeCls =
+                        grade === "L4"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : grade === "L3"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : grade === "L2"
+                              ? "bg-amber-50 text-amber-800"
+                              : "bg-rose-100 text-rose-800";
                       return (
                         <div key={key} className="rounded-xl border border-slate-200 p-3.5">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-900">{label}</span>
-                            <span className="font-mono font-bold text-slate-900">{val} / 100</span>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold text-slate-900">{label}</span>
+                              {meta && (
+                                <span
+                                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    meta.layer === "fundamental"
+                                      ? "bg-indigo-50 text-indigo-700"
+                                      : "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {meta.weight}%
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${gradeBadgeCls}`}>
+                                {grade}
+                              </span>
+                              <span className="font-mono font-bold text-slate-900">{val}</span>
+                            </div>
                           </div>
-                          {shortDesc && (
-                            <div className="mt-0.5 text-[10px] text-slate-400">{shortDesc}</div>
+                          {meta?.shortDesc && (
+                            <div className="mt-1 text-[10px] text-slate-400">{meta.shortDesc}</div>
                           )}
                           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                             <div

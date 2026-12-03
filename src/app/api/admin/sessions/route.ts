@@ -10,6 +10,7 @@ const createSessionSchema = z.object({
   candidateName: z.string().trim().min(1, "请填写候选人姓名").max(80),
   candidateRole: z.string().trim().max(80).optional(),
   candidateEmail: z.string().trim().max(120).optional(),
+  targetLevel: z.enum(["mid", "senior", "staff"]).default("senior"),
   expiresInHours: z.number().min(1).max(24 * 30).default(72),
   durationMinutes: z.number().int().min(10).max(180).optional(),
 });
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
   const rows = queryAll<Record<string, unknown>>(
-    `SELECT s.id, s.problem_id, s.problem_snapshot_json, s.candidate_name, s.candidate_role, s.candidate_email,
+    `SELECT s.id, s.problem_id, s.problem_snapshot_json, s.candidate_name, s.candidate_role, s.candidate_email, s.target_level,
             s.invite_expires_at, s.invite_redeemed_at, s.status, s.duration_minutes,
             s.started_at, s.deadline_at, s.submitted_at, s.completed_at, s.has_microphone,
             s.retention_expires_at, s.human_decision, s.human_notes, s.reviewed_at, s.created_at,
@@ -70,6 +71,7 @@ export async function GET(req: Request) {
       candidate_name: row.candidate_name,
       candidate_role: row.candidate_role,
       candidate_email: row.candidate_email,
+      target_level: row.target_level || "senior",
       invite_expires_at: row.invite_expires_at,
       invite_redeemed_at: row.invite_redeemed_at,
       status: row.status,

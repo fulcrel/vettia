@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS interview_sessions (
   candidate_name TEXT NOT NULL,
   candidate_role TEXT NOT NULL DEFAULT '',
   candidate_email TEXT NOT NULL DEFAULT '',
+  target_level TEXT NOT NULL DEFAULT 'senior',
   invite_token_hash TEXT NOT NULL UNIQUE,
   invite_expires_at TEXT NOT NULL,
   invite_redeemed_at TEXT,
@@ -245,6 +246,7 @@ export function getDb(): DatabaseSync {
   // Idempotent migrations for existing local SQLite databases
   ensureColumnExists(db, "problems", "hidden_rubric", "TEXT NOT NULL DEFAULT ''");
   ensureColumnExists(db, "evaluation_reports", "data_integrity_json", "TEXT NOT NULL DEFAULT '{}'");
+  ensureColumnExists(db, "interview_sessions", "target_level", "TEXT NOT NULL DEFAULT 'senior'");
 
   state.db = db;
   state.dbPath = cfg.dbPath;
