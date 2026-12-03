@@ -412,9 +412,9 @@ export async function invokeLlm(params: {
       model,
       temperature: cfg.temperature,
       messages: openAiMessages,
-      max_tokens: params.maxTokens ?? 4096,
+      max_tokens: params.maxTokens ?? 8192,
     };
-    if (params.expectJson && cfg.presetId !== "ollama") {
+    if (params.expectJson && cfg.presetId !== "ollama" && cfg.presetId !== "custom") {
       reqBody.response_format = { type: "json_object" };
     }
 
@@ -431,13 +431,36 @@ export async function invokeLlm(params: {
     }
 
     const data = (await resp.json()) as {
-      choices?: Array<{ message?: { content?: string | Array<{ text?: string }> } }>;
+      choices?: Array<{
+        finish_reason?: string;
+        message?: {
+          content?: string | Array<{ text?: string }> | null;
+          reasoning_content?: string | null;
+        };
+      }>;
     };
-    const msgContent = data.choices?.[0]?.message?.content;
+    const choice = data.choices?.[0];
+    const msgContent = choice?.message?.content;
     const text = Array.isArray(msgContent)
       ? msgContent.map((p) => p.text || "").join("\n")
       : msgContent || "";
-    if (!text.trim()) throw new Error("Empty response from OpenAI-compatible API");
+    const reasoning = choice?.message?.reasoning_content || "";
+
+    if (!text.trim()) {
+      if (reasoning.trim() && !params.expectJson) {
+        return {
+          content: reasoning.trim(),
+          modelUsed: model,
+          providerLabel: `${cfg.presetId} (${cfg.baseUrl})`,
+          latencyMs: Date.now() - startedAt,
+        };
+      }
+      throw new Error(
+        choice?.finish_reason === "length"
+          ? "模型思考过程耗尽了 max_tokens 尚未输出正文，请增大 max_tokens 或更换非截断模型"
+          : "Empty response from OpenAI-compatible API"
+      );
+    }
 
     return {
       content: text,
@@ -462,11 +485,11 @@ export async function testLlmConnection(cfg: LlmConfig): Promise<{
     const res = await invokeLlm({
       config: { ...cfg, enabled: true },
       messages: [
-        { role: "system", content: "Reply with a short confirmation containing the word OK." },
+        { role: "system", content: "Reply directly with OK without lengthy explanation." },
         { role: "user", content: "Connection check. Reply OK." },
       ],
-      timeoutMs: 20_000,
-      maxTokens: 32,
+      timeoutMs: 30_000,
+      maxTokens: 512,
     });
     return {
       ok: true,
@@ -475,12 +498,20 @@ export async function testLlmConnection(cfg: LlmConfig): Promise<{
       replyPreview: res.content.trim().slice(0, 100),
     };
   } catch (err: unknown) {
+    let detail = err instanceof Error ? err.message : "Connection test failed";
+    if (err instanceof Error && err.cause) {
+      const c = err.cause as { code?: string; message?: string };
+      const causeText = [c.code, c.message].filter(Boolean).join(": ");
+      if (causeText && !detail.includes(causeText)) {
+        detail = `${detail} (${causeText})`;
+      }
+    }
     return {
       ok: false,
       latencyMs: Date.now() - started,
       modelUsed: cfg.model,
       replyPreview: "",
-      error: err instanceof Error ? err.message : "Connection test failed",
+      error: detail,
     };
   }
 }

@@ -350,7 +350,7 @@ async function runConfiguredAiEvaluation(params: {
     config: llmCfg,
     expectJson: true,
     useVisionModel: images.length > 0,
-    timeoutMs: 90_000,
+    timeoutMs: 120_000,
     messages: [
       { role: "system", content: systemPrompt },
       {

@@ -92,7 +92,7 @@ export async function POST(req: Request) {
     const res = await invokeLlm({
       config: llmCfg,
       expectJson: true,
-      timeoutMs: 60_000,
+      timeoutMs: 120_000,
       messages: [
         { role: "system", content: `${systemPrompt}\n\n${draftContext}` },
         ...parsed.data.messages.map((m) => ({ role: m.role, content: m.content })),
