@@ -1,0 +1,19 @@
+services:
+  ai-interview:
+    build: .
+    ports:
+      - "3200:3200"
+    environment:
+      - APP_BASE_URL=http://localhost:3200
+      - DATA_DIR=/app/data
+      - COOKIE_SECURE=false
+      # Optional: configure any OpenAI-compatible gateway to enable AI code & timeline review
+      # - OPENAI_API_BASE_URL=https://api.openai.com/v1
+      # - OPENAI_API_KEY=
+      # - EVAL_MODEL=gpt-4.1-mini
+    volumes:
+      - ai_interview_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ai_interview_data:
