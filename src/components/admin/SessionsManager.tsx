@@ -11,6 +11,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Video,
   X,
 } from "lucide-react";
@@ -87,6 +88,19 @@ export function SessionsManager({
   const [createError, setCreateError] = useState<string | null>(null);
   const [issuedModal, setIssuedModal] = useState<IssuedInviteModalData | null>(null);
   const [copiedField, setCopiedField] = useState<"url" | "msg" | null>(null);
+  const [seedingDemo, setSeedingDemo] = useState(false);
+
+  const handleLoadDemo = async () => {
+    setSeedingDemo(true);
+    try {
+      const res = await fetch("/api/admin/demo/seed", { method: "POST" });
+      if (res.ok) {
+        await onCreated();
+      }
+    } finally {
+      setSeedingDemo(false);
+    }
+  };
 
   const openCreateModal = () => {
     const first = activeProblems[0] || problems[0];
@@ -224,14 +238,26 @@ export function SessionsManager({
           </select>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
-        >
-          <Plus className="h-4 w-4" />
-          创建面试并生成一次性链接
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={seedingDemo}
+            onClick={handleLoadDemo}
+            title="零 API Key 载入 2 场内置演示面评样例（高分通过 + 红线淘汰）"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+            {seedingDemo ? "正在载入样例..." : "载入演示样例"}
+          </button>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            创建面试并生成一次性链接
+          </button>
+        </div>
       </div>
 
       {/* Sessions Table */}
@@ -354,8 +380,20 @@ export function SessionsManager({
 
               {sessions.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-400">
-                    还没有面试记录。点击右上角“创建面试并生成一次性链接”即可发出第一场面试。
+                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-500">
+                    <div>还没有面试记录。点击右上角“创建面试并生成一次性链接”发出第一场面试，</div>
+                    <div className="mt-2">
+                      或先{" "}
+                      <button
+                        type="button"
+                        onClick={handleLoadDemo}
+                        disabled={seedingDemo}
+                        className="font-semibold text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-800"
+                      >
+                        一键载入演示样例
+                      </button>{" "}
+                      零 API Key 预览 40/40/20 面试评价报告与代码工作台。
+                    </div>
                   </td>
                 </tr>
               )}

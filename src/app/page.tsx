@@ -33,10 +33,10 @@ export default function HomePage() {
             AI 时代自动化技术一面
           </div>
           <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            不再考语法细节，直接考察候选人与 AI 的真实工程协作
+            不再考八股文，直接考察候选人与 AI 解决真实工程问题的能力
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-600">
-            为每次一面生成带有效期的一次性安全链接。候选人在本机用最顺手的 IDE 与任意 AI 工具自由编码、本地跑通并录屏演示（最长 60 分钟，可随时提前结束）；面试官在控制台 3 分钟完成时间轴跳转复核与拍板。
+            为每次一面签发一次性有效期安全链接。候选人在本机用最顺手的 IDE 与任意 AI 工具完成实战并录屏演示；系统按 40/40/20 三维正交标准自动产出正式《技术一面面试评价报告》，面试官 3 分钟即可核对源码证据并拍板。
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -72,8 +72,8 @@ export default function HomePage() {
             },
             {
               icon: CheckCircle2,
-              title: "一体化复核工作台",
-              desc: "控制台统管题库、面试记录、倍速时间轴录像、代码在线浏览与隐私媒体一键销毁。",
+              title: "40/40/20 正式面评工作台",
+              desc: "对人能力评估（思维/架构/AI协同 + HL/LL）与交付代码/录屏佐证解耦，支持多模型网关与一键复制面评。",
             },
           ].map((card) => (
             <div

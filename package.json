@@ -2,7 +2,7 @@
   "name": "ai-interview",
   "version": "0.1.0",
   "private": true,
-  "description": "Open-source automated AI-era technical screening platform: one-time expiring interview links, browser screen recording with resilient chunk upload, local-first code delivery, and a unified review console.",
+  "description": "Open-source AI-era technical screening platform: let candidates code locally with any IDE & AI tools, record resilient screen sessions, and automatically produce structured 40/40/20 interview evaluation reports.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3200",
     "worker": "tsx src/worker/index.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

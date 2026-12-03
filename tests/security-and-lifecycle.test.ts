@@ -544,4 +544,32 @@ describe("AI Interview Core Security & Lifecycle", () => {
     expect(staffFail.levelPassed).toBe(false);
     expect(staffFail.finalRecommendation).toBe("NEEDS_REVIEW");
   });
+
+  it("seeds idempotent demo sessions with real code archives and 40/40/20 evaluation reports", async () => {
+    const { seedDemoSessions, DEMO_SESSION_IDS } = await import("../src/lib/demo-seed");
+    const first = await seedDemoSessions();
+    expect(first.created).toEqual([DEMO_SESSION_IDS.SENIOR_PASS, DEMO_SESSION_IDS.REDLINE_NO]);
+
+    // Second call must be strictly idempotent
+    const second = await seedDemoSessions();
+    expect(second.created).toEqual([]);
+    expect(second.existing).toEqual([DEMO_SESSION_IDS.SENIOR_PASS, DEMO_SESSION_IDS.REDLINE_NO]);
+
+    const passRep = queryOne<{ recommendation: string; scores_json: string }>(
+      "SELECT recommendation, scores_json FROM evaluation_reports WHERE session_id = ?",
+      DEMO_SESSION_IDS.SENIOR_PASS
+    )!;
+    expect(passRep.recommendation).toBe("STRONG_YES");
+    expect(JSON.parse(passRep.scores_json)).toEqual({
+      thinking_logic: 86,
+      architecture_design: 84,
+      ai_verification: 80,
+    });
+
+    const noRep = queryOne<{ recommendation: string }>(
+      "SELECT recommendation FROM evaluation_reports WHERE session_id = ?",
+      DEMO_SESSION_IDS.REDLINE_NO
+    )!;
+    expect(noRep.recommendation).toBe("NO");
+  });
 });
