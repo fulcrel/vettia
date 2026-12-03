@@ -412,18 +412,42 @@ export async function invokeLlm(params: {
       model,
       temperature: cfg.temperature,
       messages: openAiMessages,
-      max_tokens: params.maxTokens ?? 8192,
+      max_tokens: params.maxTokens ?? 3000,
     };
     if (params.expectJson && cfg.presetId !== "ollama" && cfg.presetId !== "custom") {
       reqBody.response_format = { type: "json_object" };
     }
 
-    const resp = await fetch(endpoint, {
+    // For Qwen3 family models on vLLM/custom or Bailian, disable runaway thinking chains on structured JSON tasks
+    // with automatic fallback retry if the gateway rejects extra vendor fields with HTTP 400.
+    let vendorExtraApplied = false;
+    if (/qwen3/i.test(model)) {
+      if (cfg.presetId === "bailian") {
+        reqBody.enable_thinking = false;
+        vendorExtraApplied = true;
+      } else if (cfg.presetId === "custom" || cfg.presetId === "ollama") {
+        reqBody.chat_template_kwargs = { enable_thinking: false };
+        vendorExtraApplied = true;
+      }
+    }
+
+    let resp = await fetch(endpoint, {
       method: "POST",
       headers,
       body: JSON.stringify(reqBody),
       signal: controller.signal,
     });
+
+    if (resp.status === 400 && vendorExtraApplied) {
+      delete reqBody.enable_thinking;
+      delete reqBody.chat_template_kwargs;
+      resp = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(reqBody),
+        signal: controller.signal,
+      });
+    }
 
     if (!resp.ok) {
       const errText = await resp.text().catch(() => "");

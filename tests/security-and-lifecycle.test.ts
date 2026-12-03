@@ -9,7 +9,7 @@ import { generateId, hashPassword, sha256Hex, verifyPassword } from "@/lib/crypt
 import { closeDbForTests, queryAll, queryOne, runSql } from "@/lib/db";
 import { evaluateRubricVerdict } from "@/lib/dimensions";
 import { extractJsonFromLlmText, getStoredLlmConfig, isLlmReady, saveStoredLlmConfig } from "@/lib/llm";
-import { computeDataIntegrity, runPendingJobsOnce } from "@/lib/processor";
+import { computeDataIntegrity, isNoiseConfigFile, runPendingJobsOnce } from "@/lib/processor";
 import { checkRateLimit, resetRateLimitsForTests } from "@/lib/rate-limit";
 import { ensureSeeded } from "@/lib/seed";
 import {
@@ -297,12 +297,12 @@ describe("AI Interview Core Security & Lifecycle", () => {
     expect(segAfter.duration_ms).toBeGreaterThan(0);
     expect(await storage.exists(segAfter.merged_key)).toBe(true);
 
-    const report = queryOne<{ status: string; summary: string }>(
-      "SELECT status, summary FROM evaluation_reports WHERE session_id = ?",
+    const report = queryOne<{ status: string; data_integrity_json: string }>(
+      "SELECT status, data_integrity_json FROM evaluation_reports WHERE session_id = ?",
       started.session.id
     )!;
     expect(report.status).toBe("READY");
-    expect(report.summary.length).toBeGreaterThan(10);
+    expect(JSON.parse(report.data_integrity_json).confidence).toBe("HIGH");
 
     // Purge media and confirm files removed from disk
     const purged = await purgeSessionMedia({ sessionId: started.session.id, adminId: "adm_test" });
@@ -387,17 +387,24 @@ describe("AI Interview Core Security & Lifecycle", () => {
     });
     await runPendingJobsOnce();
 
-    const rep = queryOne<{ summary: string; data_integrity_json: string }>(
-      "SELECT summary, data_integrity_json FROM evaluation_reports WHERE session_id = ?",
+    const rep = queryOne<{ summary: string; data_integrity_json: string; code_review_json: string }>(
+      "SELECT summary, data_integrity_json, code_review_json FROM evaluation_reports WHERE session_id = ?",
       started.session.id
     )!;
     const integrity = JSON.parse(rep.data_integrity_json);
+    const codeReview = JSON.parse(rep.code_review_json);
     expect(integrity.confidence).toBe("LOW");
     expect(integrity.impactedJudgment).toBe(true);
     expect(integrity.recordedVideoMs).toBe(0);
-    // Must NEVER falsely claim "约 1 分钟" when 0 bytes recorded
-    expect(rep.summary).not.toContain("约 1 分钟");
-    expect(rep.summary).toContain("缺失");
+    // Must NEVER fabricate HL/LL from deliverables or falsely claim "约 1 分钟" when AI has not run
+    expect(rep.summary).toBe("");
+    expect(codeReview.highlights).toEqual([]);
+    expect(codeReview.concerns).toEqual([]);
+    expect(codeReview.deliverables.hasSubmission).toBe(true);
+    expect(integrity.impactStatement).toContain("缺失");
+    expect(isNoiseConfigFile("app/.dockerignore")).toBe(true);
+    expect(isNoiseConfigFile("app/.env")).toBe(true);
+    expect(isNoiseConfigFile("app/src/main.ts")).toBe(false);
 
     // Verify dual-track snapshot fallback elevates confidence to MEDIUM when snapshots exist
     const fallbackIntegrity = computeDataIntegrity({
