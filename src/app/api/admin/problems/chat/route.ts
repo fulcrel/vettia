@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedAdmin } from "@/lib/auth";
+import { CORE_EVALUATION_DIMENSIONS } from "@/lib/dimensions";
 import { extractJsonFromLlmText, getStoredLlmConfig, invokeLlm, isLlmReady } from "@/lib/llm";
 
 const chatSchema = z.object({
@@ -71,16 +72,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "请求参数错误" }, { status: 400 });
   }
 
+  const dimLines = CORE_EVALUATION_DIMENSIONS.map(
+    (d) => `- ${d.label}：${d.shortDesc}`
+  ).join("\n");
+
   const systemPrompt = [
     "你是 AI 时代技术面试题设计专家，正在帮助面试官通过对话创建或修改面试题目。",
+    "本系统面试最关注以下 6 大核心能力，你设计的题目与 hidden_rubric 必须精准服务于区分这 6 个维度：",
+    dimLines,
+    "",
     "出题核心原则：",
     "1. 面向所有技术岗位、不限编程语言与框架，本地跑通即可，不考部署。",
-    "2. 防止候选人“把题面整段复制到 Coding Agent 直接拿高分”：公开题面（description_md）应简明真实、刻意留出合理模糊地带，不要替候选人穷举边界条件。",
-    "3. 把所有高区分度的隐蔽边界、常见 AI 陷阱、防过度封装评判点写入 hidden_rubric（该字段仅面试官与 AI 评审可见，绝不下发给候选人）。",
+    "2. 防止候选人“把题面整段复制到 Coding Agent 直接拿高分”：公开题面（description_md）应简明真实、刻意留出合理模糊地带，让候选人展现结构化拆解与架构决策能力，不要替他穷举边界条件。",
+    "3. 把所有高区分度的隐蔽边界、抽象变化点、系统性风险与反过度封装评判点按 6 大维度写入 hidden_rubric（该字段仅面试官与 AI 评审可见，绝不下发给候选人）。",
     "4. checklist 仅保留高层演示验证原则（3~4 条），避免剧透具体隐藏边界。",
     "",
     "必须返回严格合法的 JSON：",
-    '{"reply":"用简洁中文向面试官说明你的设计思路、修改了什么、如何防止 AI 直接照抄通关","draft":{"title":"题目标题","slug":"kebab-case-slug","summary":"一句话简介","duration_minutes":60,"description_md":"Markdown 公开题面","hidden_rubric":"仅面试官和AI可见的隐藏评分标准与边界陷阱","checklist":[{"id":"c1","label":"演示项","required":true}]}}',
+    '{"reply":"用简洁中文向面试官说明你的设计思路、如何考察六大核心能力、如何防止 AI 直接照抄通关","draft":{"title":"题目标题","slug":"kebab-case-slug","summary":"一句话简介","duration_minutes":60,"description_md":"Markdown 公开题面","hidden_rubric":"仅面试官和AI可见的六维隐藏评分标准与边界陷阱","checklist":[{"id":"c1","label":"演示项","required":true}]}}',
     "如果当前轮对话只是探讨思路尚未需要改草稿，可以将 draft 设为 null；一旦给出或修改题目，请在 draft 中返回完整可直接应用的字段。",
   ].join("\n");
 

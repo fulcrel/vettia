@@ -31,6 +31,11 @@ import {
   RECOMMENDATION_META,
   SESSION_STATUS_META,
 } from "@/lib/client/format";
+import {
+  CORE_EVALUATION_DIMENSIONS,
+  DIMENSION_LABEL_MAP,
+  DIMENSION_SHORT_DESC_MAP,
+} from "@/lib/dimensions";
 import type {
   DataIntegrityReport,
   ProblemSnapshot,
@@ -113,13 +118,6 @@ interface SessionDetailResponse {
   }>;
 }
 
-const SCORE_LABELS: Record<string, string> = {
-  delivery: "任务交付与问题解决",
-  ai_collaboration: "AI 协作与驾驭能力",
-  engineering_quality: "工程质量与架构判断",
-  verification: "边界意识与验证习惯",
-};
-
 const CHECKLIST_STATUS_LABELS: Record<string, { text: string; cls: string }> = {
   VERIFIED: { text: "已验证", cls: "bg-emerald-50 text-emerald-700" },
   PARTIAL: { text: "部分达成", cls: "bg-amber-50 text-amber-800" },
@@ -154,12 +152,18 @@ function buildMarkdownExport(detail: SessionDetailResponse): string {
     }
     lines.push(r.summary || "暂无综合评价");
 
-    const scoreEntries = Object.entries(r.scores || {});
-    if (scoreEntries.length > 0) {
-      lines.push("", "## 二、四维能力评估", "");
-      for (const [k, v] of scoreEntries) {
+    const orderedKeys = [
+      ...CORE_EVALUATION_DIMENSIONS.map((d) => d.key).filter((k) => k in (r.scores || {})),
+      ...Object.keys(r.scores || {}).filter(
+        (k) => !CORE_EVALUATION_DIMENSIONS.some((d) => d.key === k)
+      ),
+    ];
+    if (orderedKeys.length > 0) {
+      lines.push("", "## 二、六维核心能力评估", "");
+      for (const k of orderedKeys) {
+        const v = r.scores[k];
         const note = r.code_review?.dimension_notes?.[k];
-        lines.push(`- **${SCORE_LABELS[k] || k}**：${v} / 100${note ? ` — ${note}` : ""}`);
+        lines.push(`- **${DIMENSION_LABEL_MAP[k] || k}**：${v} / 100${note ? ` — ${note}` : ""}`);
       }
     }
 
@@ -574,22 +578,38 @@ export function ReviewWorkbenchClient({ sessionId }: { sessionId: string }) {
                 </p>
               </div>
 
-              {/* Four Dimension Scores (Human-readable Chinese labels + progress bars) */}
+              {/* Six Core Dimensions Assessment */}
               {Object.keys(r.scores || {}).length > 0 && (
                 <div className="mt-6">
-                  <h3 className="text-xs font-bold tracking-wide text-slate-500">四维能力评估</h3>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold tracking-wide text-slate-500">
+                      六维核心能力评估（逻辑 / 架构决策 / 抽象 / 系统化 / 结构化 / AI 协同）
+                    </h3>
+                  </div>
                   <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                    {Object.entries(r.scores).map(([key, val]) => {
-                      const label = SCORE_LABELS[key] || key;
+                    {[
+                      ...CORE_EVALUATION_DIMENSIONS.map((d) => d.key).filter(
+                        (k) => k in (r.scores || {})
+                      ),
+                      ...Object.keys(r.scores || {}).filter(
+                        (k) => !CORE_EVALUATION_DIMENSIONS.some((d) => d.key === k)
+                      ),
+                    ].map((key) => {
+                      const val = r.scores[key];
+                      const label = DIMENSION_LABEL_MAP[key] || key;
+                      const shortDesc = DIMENSION_SHORT_DESC_MAP[key];
                       const note = r.code_review?.dimension_notes?.[key];
                       const barColor =
                         val >= 75 ? "bg-emerald-500" : val >= 50 ? "bg-amber-500" : "bg-rose-500";
                       return (
                         <div key={key} className="rounded-xl border border-slate-200 p-3.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-slate-800">{label}</span>
+                            <span className="font-bold text-slate-900">{label}</span>
                             <span className="font-mono font-bold text-slate-900">{val} / 100</span>
                           </div>
+                          {shortDesc && (
+                            <div className="mt-0.5 text-[10px] text-slate-400">{shortDesc}</div>
+                          )}
                           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                             <div
                               className={`h-full rounded-full ${barColor}`}
