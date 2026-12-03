@@ -95,9 +95,9 @@ When deploying behind an HTTPS reverse proxy (Nginx / Caddy / Traefik), set `COO
   - Candidate `HL` / `LL` strictly evaluate the engineer — never polluted by file counts or microphone status.
   - Missing video or snapshots explicitly downgrade confidence (`LOW`) instead of fabricating scores.
   - One-click Markdown export for pasting directly into your ATS, Slack, Feishu, or Notion.
-- **Anti-Agent-One-Shot Problem Bank & Chat Builder**
-  - Separates candidate-visible `description_md` (concise, real-world ambiguity) from server-only `hidden_rubric` (stripped at the API boundary).
-  - Built-in multi-turn **Chat Problem Builder** helps interviewers author or refine problems aligned with 40/40/20.
+- **Anti-Agent-One-Shot Problem Bank (5 Built-In Scenarios) & Chat Builder**
+  - Ships with **5 curated, language-agnostic engineering scenarios** covering distinct archetypes where first-draft AI outputs consistently fail subtle invariants: *Team Schedule & Undo*, *Dirty Log Diagnostics*, *Unreliable Webhook Outbox Relay*, *Multi-Channel Ledger Reconciliation*, and *Feature Flag & Rollout Rule Engine*.
+  - Separates candidate-visible `description_md` (concise, real-world ambiguity) from server-only `hidden_rubric` (stripped at the API boundary), plus a multi-turn **Chat Problem Builder** aligned with 40/40/20.
 - **Resilient Dual-Track Browser Recording & Local Folder Delivery**
   - 10s real-time chunk uploads + IndexedDB offline queue (with direct upload fallback) + 20s first-chunk watchdog + auto-resume if screen share closes accidentally.
   - **30s Canvas JPEG dual-track snapshots**: preserves a reviewable visual timeline even if a browser codec fails.

@@ -42,10 +42,20 @@ describe("AI Interview Core Security & Lifecycle", () => {
     fs.rmSync(tmpDataDir, { recursive: true, force: true });
   });
 
-  it("seeds default language-agnostic problems on fresh database", () => {
-    const problems = queryAll<{ id: string; slug: string }>("SELECT id, slug FROM problems");
-    expect(problems.length).toBeGreaterThanOrEqual(2);
-    expect(problems.some((p) => p.slug === "smart-schedule-tool")).toBe(true);
+  it("seeds 5 AI-resistant language-agnostic problems on fresh database", () => {
+    const problems = queryAll<{ id: string; slug: string; hidden_rubric: string }>(
+      "SELECT id, slug, hidden_rubric FROM problems"
+    );
+    expect(problems.length).toBe(5);
+    const slugs = new Set(problems.map((p) => p.slug));
+    expect(slugs.has("smart-schedule-tool")).toBe(true);
+    expect(slugs.has("dirty-log-analyzer")).toBe(true);
+    expect(slugs.has("webhook-outbox-relay")).toBe(true);
+    expect(slugs.has("ledger-reconciliation-engine")).toBe(true);
+    expect(slugs.has("feature-flag-rule-engine")).toBe(true);
+    for (const p of problems) {
+      expect(p.hidden_rubric).toContain("40/40/20");
+    }
   });
 
   it("enforces one-time invite redemption, hash-only storage, and prevents second redemption", () => {
