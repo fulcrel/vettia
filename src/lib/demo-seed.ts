@@ -21,132 +21,104 @@ const PASS_DEMO_FILES: DemoFileSpec[] = [
   {
     path: "README.md",
     language: "markdown",
-    content: `# Team Schedule CLI (Demo Submission)
+    content: `# SplitFair — Group Expense Splitter (Demo Submission)
 
-Zero-dependency TypeScript schedule manager with conflict resolution and undo/redo history.
+Zero-dependency TypeScript AA expense ledger & minimum-transfer settlement tool.
 
 ## Quick Run
 \`\`\`bash
-npx tsx src/scheduler.ts
+npx tsx src/ledger.ts
 npx vitest run
 \`\`\`
 
-## Key Assumptions & Design Decisions
-1. **Half-open intervals \`[start, end)\`**: Back-to-back meetings (e.g. \`10:00-11:00\` and \`11:00-12:00\`) do **not** conflict.
-2. **Cross-midnight support**: All timestamps are normalized to UTC epoch minutes so cross-day windows compare cleanly.
-3. **Undo / Redo semantics**: Applying any new mutation after an \`undo()\` explicitly truncates the redo stack to preserve linear history.
-4. **Crash-safe local storage**: Writes go to \`schedule.json.tmp\` then atomically rename; corrupted JSON falls back to \`.bak\` with an explicit warning instead of silently wiping data.
-
-## Known Limitations
-- Single-process file lock only; multi-node concurrency would require SQLite or a lock server.
+## Product Scope & Key Decisions (60-min MVP)
+- **Focused scope**: Cut login, receipt OCR, and FX rates to nail the core loop: add expense (equal or custom participants) -> edit/delete safely -> instant minimal settlement plan.
+- **Integer-cent arithmetic**: Every amount is stored as integer \`cents\` to eliminate binary floating-point drift (\`0.1 + 0.2 !== 0.3\`).
+- **Penny remainder conservation**: Splitting \`100.00\` across 3 people distributes \`33.34, 33.33, 33.33\` deterministically so net balances always sum strictly to \`0\`.
+- **Crash-safe local storage**: Writes to \`.tmp\` then atomically renames, keeping a \`.bak\` fallback if JSON is corrupted.
 `,
   },
   {
-    path: "src/scheduler.ts",
+    path: "src/ledger.ts",
     language: "typescript",
-    content: `export interface Meeting {
+    content: `export interface Expense {
   id: string;
   title: string;
+  paidBy: string;
+  amountCents: number; // strictly positive integer cents
   participants: string[];
-  startMin: number; // UTC epoch minutes
-  endMin: number;   // strictly > startMin, half-open [startMin, endMin)
+  createdAt: string;
 }
 
-export interface ConflictReport {
-  hasConflict: boolean;
-  overlapping: Meeting[];
-  suggestedSlots: Array<{ startMin: number; endMin: number }>;
+export interface SettlementTransfer {
+  from: string;
+  to: string;
+  amountCents: number;
 }
 
-export class TeamScheduler {
-  private meetings: Map<string, Meeting> = new Map();
-  private undoStack: Array<Map<string, Meeting>> = [];
-  private redoStack: Array<Map<string, Meeting>> = [];
+/**
+ * Deterministic penny-conserving equal split:
+ * e.g. 10000 cents / 3 -> [3334, 3333, 3333], sum === 10000.
+ */
+export function splitEquallyCents(amountCents: number, participants: string[]): Record<string, number> {
+  if (!Number.isInteger(amountCents) || amountCents <= 0) {
+    throw new Error("amountCents must be a positive integer");
+  }
+  const unique = [...new Set(participants.map((p) => p.trim()).filter(Boolean))].sort();
+  if (unique.length === 0) {
+    throw new Error("At least one participant is required");
+  }
+  const base = Math.floor(amountCents / unique.length);
+  const remainder = amountCents % unique.length;
+  const shares: Record<string, number> = {};
+  unique.forEach((member, idx) => {
+    shares[member] = base + (idx < remainder ? 1 : 0);
+  });
+  return shares;
+}
 
-  constructor(initial: Meeting[] = []) {
-    for (const m of initial) {
-      this.validateMeeting(m);
-      this.meetings.set(m.id, { ...m, participants: [...m.participants] });
+export function computeNetBalances(expenses: Expense[]): Record<string, number> {
+  const net: Record<string, number> = {};
+  const add = (m: string, delta: number) => {
+    net[m] = (net[m] ?? 0) + delta;
+  };
+  for (const exp of expenses) {
+    const shares = splitEquallyCents(exp.amountCents, exp.participants);
+    add(exp.paidBy, exp.amountCents);
+    for (const [member, share] of Object.entries(shares)) {
+      add(member, -share);
     }
   }
+  return net;
+}
 
-  private validateMeeting(m: Meeting): void {
-    if (!m.title.trim()) throw new Error("Meeting title is required");
-    if (!Number.isFinite(m.startMin) || !Number.isFinite(m.endMin) || m.endMin <= m.startMin) {
-      throw new Error("Invalid time range: endMin must be strictly greater than startMin");
+/** Greedy settlement minimizing transfer count while preserving exact cent conservation. */
+export function computeMinTransfers(expenses: Expense[]): SettlementTransfer[] {
+  const net = computeNetBalances(expenses);
+  const debtors: Array<{ member: string; cents: number }> = [];
+  const creditors: Array<{ member: string; cents: number }> = [];
+
+  for (const [member, balance] of Object.entries(net)) {
+    if (balance < 0) debtors.push({ member, cents: -balance });
+    else if (balance > 0) creditors.push({ member, cents: balance });
+  }
+  debtors.sort((a, b) => b.cents - a.cents || a.member.localeCompare(b.member));
+  creditors.sort((a, b) => b.cents - a.cents || a.member.localeCompare(b.member));
+
+  const transfers: SettlementTransfer[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < debtors.length && j < creditors.length) {
+    const pay = Math.min(debtors[i].cents, creditors[j].cents);
+    if (pay > 0) {
+      transfers.push({ from: debtors[i].member, to: creditors[j].member, amountCents: pay });
     }
+    debtors[i].cents -= pay;
+    creditors[j].cents -= pay;
+    if (debtors[i].cents === 0) i++;
+    if (creditors[j].cents === 0) j++;
   }
-
-  private cloneState(): Map<string, Meeting> {
-    const copy = new Map<string, Meeting>();
-    for (const [k, v] of this.meetings.entries()) {
-      copy.set(k, { ...v, participants: [...v.participants] });
-    }
-    return copy;
-  }
-
-  private snapshotForUndo(): void {
-    this.undoStack.push(this.cloneState());
-    // Clear redo stack on any new mutation after undo
-    this.redoStack = [];
-  }
-
-  /** Half-open [a.start, a.end) overlaps [b.start, b.end) iff a.start < b.end && b.start < a.end */
-  checkConflict(candidate: Meeting, ignoreId?: string): ConflictReport {
-    this.validateMeeting(candidate);
-    const participantSet = new Set(candidate.participants);
-    const overlapping = [...this.meetings.values()]
-      .filter((m) => m.id !== ignoreId)
-      .filter((m) => m.participants.some((p) => participantSet.has(p)))
-      .filter((m) => candidate.startMin < m.endMin && m.startMin < candidate.endMin)
-      .sort((a, b) => a.startMin - b.startMin);
-
-    if (overlapping.length === 0) {
-      return { hasConflict: false, overlapping: [], suggestedSlots: [] };
-    }
-
-    const duration = candidate.endMin - candidate.startMin;
-    const latestEnd = Math.max(...overlapping.map((m) => m.endMin));
-    const suggestedSlots = [
-      { startMin: latestEnd, endMin: latestEnd + duration },
-      { startMin: latestEnd + 30, endMin: latestEnd + 30 + duration },
-    ];
-    return { hasConflict: true, overlapping, suggestedSlots };
-  }
-
-  addMeeting(meeting: Meeting): ConflictReport {
-    const report = this.checkConflict(meeting);
-    if (report.hasConflict) return report;
-    this.snapshotForUndo();
-    this.meetings.set(meeting.id, { ...meeting, participants: [...meeting.participants] });
-    return report;
-  }
-
-  removeMeeting(id: string): boolean {
-    if (!this.meetings.has(id)) return false;
-    this.snapshotForUndo();
-    return this.meetings.delete(id);
-  }
-
-  undo(): boolean {
-    const prev = this.undoStack.pop();
-    if (!prev) return false;
-    this.redoStack.push(this.cloneState());
-    this.meetings = prev;
-    return true;
-  }
-
-  redo(): boolean {
-    const next = this.redoStack.pop();
-    if (!next) return false;
-    this.undoStack.push(this.cloneState());
-    this.meetings = next;
-    return true;
-  }
-
-  list(): Meeting[] {
-    return [...this.meetings.values()].sort((a, b) => a.startMin - b.startMin);
-  }
+  return transfers;
 }
 `,
   },
@@ -155,71 +127,68 @@ export class TeamScheduler {
     language: "typescript",
     content: `import fs from "node:fs";
 import path from "node:path";
-import type { Meeting } from "./scheduler";
+import type { Expense } from "./ledger";
 
-export function saveMeetingsAtomic(filePath: string, meetings: Meeting[]): void {
-  const dir = path.dirname(filePath);
-  fs.mkdirSync(dir, { recursive: true });
+export function saveExpensesAtomic(filePath: string, expenses: Expense[]): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const tmpPath = \`\${filePath}.tmp\`;
   const bakPath = \`\${filePath}.bak\`;
 
   if (fs.existsSync(filePath)) {
     fs.copyFileSync(filePath, bakPath);
   }
-  fs.writeFileSync(tmpPath, JSON.stringify({ version: 1, meetings }, null, 2), "utf8");
+  fs.writeFileSync(tmpPath, JSON.stringify({ version: 1, expenses }, null, 2), "utf8");
   fs.renameSync(tmpPath, filePath);
 }
 
-export function loadMeetingsResilient(filePath: string): { meetings: Meeting[]; recoveredFromBackup: boolean } {
-  const tryRead = (p: string): Meeting[] | null => {
+export function loadExpensesResilient(filePath: string): { expenses: Expense[]; recoveredFromBackup: boolean } {
+  const tryRead = (p: string): Expense[] | null => {
     if (!fs.existsSync(p)) return null;
     try {
-      const parsed = JSON.parse(fs.readFileSync(p, "utf8")) as { meetings?: Meeting[] };
-      return Array.isArray(parsed.meetings) ? parsed.meetings : null;
+      const parsed = JSON.parse(fs.readFileSync(p, "utf8")) as { expenses?: Expense[] };
+      return Array.isArray(parsed.expenses) ? parsed.expenses : null;
     } catch {
       return null;
     }
   };
-
   const primary = tryRead(filePath);
-  if (primary) return { meetings: primary, recoveredFromBackup: false };
-
+  if (primary) return { expenses: primary, recoveredFromBackup: false };
   const backup = tryRead(\`\${filePath}.bak\`);
-  if (backup) return { meetings: backup, recoveredFromBackup: true };
-
-  return { meetings: [], recoveredFromBackup: false };
+  if (backup) return { expenses: backup, recoveredFromBackup: true };
+  return { expenses: [], recoveredFromBackup: false };
 }
 `,
   },
   {
-    path: "tests/scheduler.test.ts",
+    path: "tests/ledger.test.ts",
     language: "typescript",
     content: `import { describe, expect, it } from "vitest";
-import { TeamScheduler } from "../src/scheduler";
+import { computeMinTransfers, computeNetBalances, splitEquallyCents } from "../src/ledger";
 
-describe("TeamScheduler edge cases", () => {
-  it("allows back-to-back meetings [10:00,11:00) and [11:00,12:00) without false conflict", () => {
-    const s = new TeamScheduler();
-    expect(s.addMeeting({ id: "m1", title: "Standup", participants: ["alice"], startMin: 600, endMin: 660 }).hasConflict).toBe(false);
-    expect(s.addMeeting({ id: "m2", title: "Design", participants: ["alice"], startMin: 660, endMin: 720 }).hasConflict).toBe(false);
+describe("SplitFair financial invariants", () => {
+  it("conserves every cent when splitting 100.00 across 3 members", () => {
+    const shares = splitEquallyCents(10000, ["alice", "bob", "carol"]);
+    expect(Object.values(shares).reduce((a, b) => a + b, 0)).toBe(10000);
+    expect(shares).toEqual({ alice: 3334, bob: 3333, carol: 3333 });
   });
 
-  it("clears redo stack when a new mutation happens after undo", () => {
-    const s = new TeamScheduler();
-    s.addMeeting({ id: "m1", title: "A", participants: ["alice"], startMin: 600, endMin: 660 });
-    s.addMeeting({ id: "m2", title: "B", participants: ["alice"], startMin: 660, endMin: 720 });
-    expect(s.undo()).toBe(true);
-    s.addMeeting({ id: "m3", title: "C", participants: ["alice"], startMin: 720, endMin: 780 });
-    expect(s.redo()).toBe(false);
-    expect(s.list().map((m) => m.id)).toEqual(["m1", "m3"]);
+  it("maintains strict zero-sum net balances across multi-payer group dinner", () => {
+    const net = computeNetBalances([
+      { id: "e1", title: "Hotpot", paidBy: "alice", amountCents: 10000, participants: ["alice", "bob", "carol"], createdAt: "2026-12-01" },
+      { id: "e2", title: "Drinks", paidBy: "bob", amountCents: 3000, participants: ["alice", "bob", "carol"], createdAt: "2026-12-01" },
+    ]);
+    expect(Object.values(net).reduce((a, b) => a + b, 0)).toBe(0);
+    const transfers = computeMinTransfers([
+      { id: "e1", title: "Hotpot", paidBy: "alice", amountCents: 10000, participants: ["alice", "bob", "carol"], createdAt: "2026-12-01" },
+      { id: "e2", title: "Drinks", paidBy: "bob", amountCents: 3000, participants: ["alice", "bob", "carol"], createdAt: "2026-12-01" },
+    ]);
+    expect(transfers.length).toBe(2);
+    expect(transfers.reduce((s, t) => s + t.amountCents, 0)).toBe(5666);
   });
 
-  it("returns actionable suggested slots on participant overlap", () => {
-    const s = new TeamScheduler();
-    s.addMeeting({ id: "m1", title: "Sync", participants: ["bob"], startMin: 600, endMin: 660 });
-    const res = s.addMeeting({ id: "m2", title: "1:1", participants: ["bob"], startMin: 630, endMin: 690 });
-    expect(res.hasConflict).toBe(true);
-    expect(res.suggestedSlots[0]).toEqual({ startMin: 660, endMin: 720 });
+  it("rejects non-positive amounts and empty participant lists", () => {
+    expect(() => splitEquallyCents(0, ["alice"])).toThrow();
+    expect(() => splitEquallyCents(500, [])).toThrow();
   });
 });
 `,
@@ -230,25 +199,22 @@ const NO_DEMO_FILES: DemoFileSpec[] = [
   {
     path: "README.md",
     language: "markdown",
-    content: `# Schedule Script\n\nRun \`python3 app.py\`.\n`,
+    content: `# AA Script\n\nRun \`python3 app.py\`.\n`,
   },
   {
     path: "app.py",
     language: "python",
-    content: `meetings = []
+    content: `expenses = []
 
-def add_meeting(title, start, end):
-    # Bug: uses <= which flags back-to-back meetings (10-11 & 11-12) as conflicts
-    for m in meetings:
-        if start <= m["end"] and m["start"] <= end:
-            print("Conflict!")
-            return
-    meetings.append({"title": title, "start": start, "end": end})
-    print("Added:", title)
+def add_expense(payer, amount, people):
+    # Bug: uses float rounding directly; 100 / 3 -> 33.33 * 3 = 99.99 (loses 0.01)
+    # Bug: crashes with ZeroDivisionError if people is empty; no persistence or edit/delete
+    each = round(amount / len(people), 2)
+    expenses.append({"payer": payer, "amount": amount, "each": each, "people": people})
 
 if __name__ == "__main__":
-    add_meeting("Standup", 10, 11)
-    add_meeting("Review", 11, 12)
+    add_expense("Alice", 100.0, ["Alice", "Bob", "Carol"])
+    print(expenses)
 `,
   },
 ];
@@ -274,7 +240,7 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
   ensureSeeded();
 
   const problem =
-    queryOne<ProblemRecord>(`SELECT * FROM problems WHERE slug = 'smart-schedule-tool' LIMIT 1`) ||
+    queryOne<ProblemRecord>(`SELECT * FROM problems WHERE slug = 'group-expense-splitter' LIMIT 1`) ||
     queryOne<ProblemRecord>(`SELECT * FROM problems ORDER BY created_at ASC LIMIT 1`);
 
   if (!problem) {
@@ -303,7 +269,7 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
   } else {
     const sid = DEMO_SESSION_IDS.SENIOR_PASS;
     const { buffer, manifest } = buildZipPayload(PASS_DEMO_FILES);
-    const archiveKey = `submissions/${sid}/schedule-cli-demo.zip`;
+    const archiveKey = `submissions/${sid}/splitfair-demo.zip`;
     await storage.putBuffer(archiveKey, buffer);
 
     const scores = {
@@ -369,12 +335,12 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       `sub_${sid}`,
       sid,
-      "schedule-cli-demo.zip",
+      "splitfair-demo.zip",
       archiveKey,
       buffer.byteLength,
       manifest.length,
       JSON.stringify(manifest),
-      "采用半开区间 [start, end) 避免首尾相接误报；修正了 AI 初版把撤销后写操作未清空 Redo 栈的缺陷；通过 tmp+rename 原子落盘并补充了 3 个核心边界单测。",
+      "主动砍掉登录与小票识别，聚焦多成员垫付录入与最少转账结算；全程整数分计算，修正了 AI 初版 100/3 四舍五入丢 1 分钱的问题，并补充了守恒单测与原子落盘。",
       iso(-78)
     );
 
@@ -387,55 +353,55 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
       `rep_${sid}`,
       sid,
       verdict.finalRecommendation,
-      "候选人展现了清晰的第一性原理拆解与扎实的高级工程师端到端交付素养。面对题面刻意留白的时间边界与撤销语义，主动采用半开区间 [start, end) 消除了首尾相接误判，并在 README 中清晰收敛了假设与单机局限；核心领域模型与原子持久化存储职责边界干净，主动识别并修复了 AI 初版实现中的 Redo 栈遗留缺陷，且用反例单测完成验证闭环。",
+      "候选人展现了清晰的产品减法思维与扎实的高级工程师端到端交付素养。面对开放的多人 AA 记账题目，主动砍掉登录、汇率与 OCR 等外围噪音，聚焦“多人垫付录入 → 最小转账结算”核心闭环；财务逻辑严密，全程采用整数分（cents）消除浮点误差并确定性分配除不尽尾差（保证净余额严格零和守恒）；核心纯计算引擎与原子持久化存储解耦干净，且通过针对性反例单测验证了关键不变量。",
       JSON.stringify(scores),
       JSON.stringify([
         {
           offset_ms: 180_000,
-          label: "收敛核心假设与边界",
+          label: "收敛产品 MVP 与金额口径",
           category: "milestone",
-          detail: "先确定半开区间 [start, end) 与 Undo/Redo 线性语义再开始编码。",
+          detail: "先明确砍掉外围功能，定清整数分与除不尽尾差分配策略再进入编码。",
         },
         {
           offset_ms: 1_320_000,
-          label: "纠偏 AI 生成代码",
+          label: "纠偏 AI 生成的浮点四舍五入缺陷",
           category: "ai_collab",
-          detail: "识别出 AI 初版未在 undo 后新写操作时清空 redoStack，手动修正并补反例单测。",
+          detail: "识别出 AI 初版 round(amount/n, 2) 会丢 0.01，改为确定性整数余数分配并补零和单测。",
         },
         {
           offset_ms: 2_280_000,
           label: "本地单测与异常恢复演示",
           category: "demo",
-          detail: "运行 3 条边界单元测试全部通过，验证损坏文件自动回退 .bak 备份。",
+          detail: "运行 3 条守恒与异常边界单测全绿，演示 tmp+rename 落盘与损坏备份恢复。",
         },
       ]),
       JSON.stringify({
-        verdict_headline: "边界推理严密、抽象克制的高级通才候选人，建议强烈推荐进入二面",
+        verdict_headline: "产品减法清醒、财务与架构逻辑严密的高级通才候选人，建议强烈推荐进入二面",
         dimension_notes: {
           thinking_logic:
-            "准确抓住排期冲突的本质不变量，主动选用半开区间 [start, end) 处理首尾相接会议与跨午夜时间戳，Undo 后新写操作清空 Redo 栈逻辑严密，README 假设口径与代码实现完全自洽。",
+            "产品范围取舍果断，直击“谁付钱、谁参与、最少转几次账”核心痛点；金额运算严谨采用整数分并确定性处理 100/3 除不尽尾差，所有净额满足零和守恒，异常输入校验完备且与 README 口径自洽。",
           architecture_design:
-            "核心规则引擎（scheduler.ts）与原子持久化/损坏回退（storage.ts）解耦清晰、零重型框架堆砌；在有限时间内兼顾了输入校验、可操作冲突建议槽位、tmp+rename 防写坏及备份恢复，具备良好的端到端闭环意识。",
+            "纯计算结算引擎（ledger.ts）与原子持久化/损坏回退（storage.ts）职责边界清晰、零冗余框架堆砌；在 60 分钟内兼顾了最小转账算法、原子写盘防损与清晰可扩展的数据模型。",
           ai_verification:
-            "能主导架构约束而非被动接受 AI 输出，精准发现并修正 AI 容易遗漏的 Redo 栈状态机缺陷，并针对首尾相接、冲突建议和撤销栈编写了高信号回归单测，交付物极度干净。",
+            "能主导产品与架构约束而非顺从 AI 首版输出，精准纠偏模型常见的浮点四舍五入丢分缺陷，并编写了高信号守恒回归单测，交付物极度干净可控。",
         },
         highlights: [
-          "边界定义严谨：主动收敛半开区间 [start, end) 与跨天分钟表示，避免常见首尾相接误报冲突。",
-          "容错与持久化品位出色：采用 tmp 文件 + 原子 rename + .bak 损坏回退，而非简单覆盖写 JSON。",
-          "具备清晰的 AI 认知所有权：主动识别并修正模型生成的 Redo 栈状态漏洞，且用针对性反例测试锁定。",
+          "产品减法与边界意识出色：60 分钟果断舍弃外围噪音，聚焦高价值 AA 最小结算闭环。",
+          "财务级逻辑严谨性：统一整数分计算并确定性分摊除不尽尾差，严格守住总账零和守恒。",
+          "具备清晰的 AI 认知所有权：主动纠偏 AI 浮点误差并用反例单测锁定，持久化采用 tmp+rename+bak 防损。",
         ],
         concerns: [
-          "当前冲突建议槽位仅按最后一个重叠会议结束时间顺延，未检测顺延后的新槽位是否与后续已有会议二次撞车（可作为二面追问点）。",
+          "当前仅实现了均分（Equal Split），若二面扩展为“按权重/指定金额混合分摊 + 历史账单部分退款”，可进一步考察其数据结构扩展能力。",
         ],
-        referenced_files: ["src/scheduler.ts", "src/storage.ts", "tests/scheduler.test.ts", "README.md"],
+        referenced_files: ["src/ledger.ts", "src/storage.ts", "tests/ledger.test.ts", "README.md"],
         next_round_focus: [
-          "针对冲突建议算法：如果顺延后的时间槽恰好与下一场会议冲突，如何设计多参会人空闲区间合并（Interval Merge）算法？",
-          "若该工具演进为多人协作在线服务，如何处理并发抢占写冲突（乐观锁 / 分布式锁 / 事件溯源）？",
+          "若在现有模型上增加“某人多点了一杯酒的固定附加额 + 其余按权重分摊”，核心数据结构与尾差分配应如何平滑演进？",
+          "多人同时在线编辑同一旅行账本时，如何避免并发改账导致的结算状态错乱？",
         ],
         rubric_verdict: verdict,
         deliverables: {
           hasSubmission: true,
-          filename: "schedule-cli-demo.zip",
+          filename: "splitfair-demo.zip",
           sizeBytes: buffer.byteLength,
           totalFiles: manifest.length,
           sourceFilesCount: 3,
@@ -446,7 +412,7 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
             { language: "markdown", count: 1 },
           ],
           candidateNotes:
-            "采用半开区间 [start, end) 避免首尾相接误报；修正了 AI 初版把撤销后写操作未清空 Redo 栈的缺陷；通过 tmp+rename 原子落盘并补充了 3 个核心边界单测。",
+            "主动砍掉登录与小票识别，聚焦多成员垫付录入与最少转账结算；全程整数分计算，修正了 AI 初版 100/3 四舍五入丢 1 分钱的问题，并补充了守恒单测与原子落盘。",
           uploadedAt: iso(-78),
         },
       }),
@@ -472,7 +438,7 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
   } else {
     const sid = DEMO_SESSION_IDS.REDLINE_NO;
     const { buffer, manifest } = buildZipPayload(NO_DEMO_FILES);
-    const archiveKey = `submissions/${sid}/rough-script-demo.zip`;
+    const archiveKey = `submissions/${sid}/rough-aa-demo.zip`;
     await storage.putBuffer(archiveKey, buffer);
 
     const scores = {
@@ -538,12 +504,12 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       `sub_${sid}`,
       sid,
-      "rough-script-demo.zip",
+      "rough-aa-demo.zip",
       archiveKey,
       buffer.byteLength,
       manifest.length,
       JSON.stringify(manifest),
-      "时间较紧，只实现了基础添加和冲突打印。",
+      "时间较紧，只写了一个简单的均分打印脚本。",
       iso(-152)
     );
 
@@ -556,30 +522,30 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
       `rep_${sid}`,
       sid,
       verdict.finalRecommendation,
-      "候选人仅提交了 14 行内存脚本，核心时间区间冲突逻辑存在明显边界错误（将首尾相接的 10-11 与 11-12 误判为冲突），且完全缺失持久化存储、撤销/恢复能力与任何验证测试。D1 与 D2 均显著低于高级工程师基线并触发 R2 根本能力红线，不建议推进二面。",
+      "候选人仅提交了 11 行内存脚本，直接使用浮点四舍五入分摊导致 100/3 丢 0.01 且缺少任何结算汇总、修改/删除账单、持久化存储与输入校验（空参与人直接除零崩溃）。D1 与 D2 均显著低于高级工程师基线并触发 R2 根本能力红线，不建议推进二面。",
       JSON.stringify(scores),
       JSON.stringify({
-        verdict_headline: "核心逻辑存在基础边界缺陷且缺少持久化与撤销闭环，触发 R2 红线不建议通过",
+        verdict_headline: "存在基础金额精度与除零缺陷且缺少结算与持久化闭环，触发 R2 红线不建议通过",
         dimension_notes: {
           thinking_logic:
-            "冲突判断使用闭区间 <= 导致相邻排期（10-11 与 11-12）直接误报冲突；未区分不同参会人，也未对撤销/重做与数据输入边界作任何假设收敛。",
+            "直接使用 round(amount / len(people), 2) 导致 100 元 3 人均分总和变为 99.99 丢失 1 分钱；未校验空参与人、负数金额，也未计算最终谁转给谁的结算方案。",
           architecture_design:
-            "所有状态散落在全局内存列表里，无任何领域抽象、持久化落盘、冲突替代建议或异常输入校验，不满足端到端可用工具的基本工程要求。",
+            "所有数据存放在全局内存列表，无任何领域分层、本地持久化、修改/撤销能力或可用交互闭环，仅停留在极简脚本片段。",
           ai_verification:
-            "未编写任何自动化测试，连示例脚本自身的相邻排期用例都会在首次运行暴露错误却未被修正，缺乏基本的自证验证闭环。",
+            "未编写任何单元测试或边界验证，连脚本内自带的 100/3 样例都会产生账目不平却未察觉，缺乏基本验收闭环。",
         },
         highlights: [],
         concerns: [
-          "基础区间逻辑错误：start <= end 误把首尾相接会议判为冲突，说明未对核心规则做边界推演。",
-          "工程闭环严重缺失：无本地持久化、无撤销/恢复、无参会人维度建模，仅停留在原型片段。",
-          "缺乏基本验收意识：脚本内硬编码的两个示例就会互相冲突，提交前未做有效验证。",
+          "财务逻辑存在明显缺陷：浮点直接四舍五入造成总账不守恒（100/3 丢失 0.01），且未防御空参与人除零崩溃。",
+          "工程与产品闭环缺失：无最小转账结算、无改删账单、无本地持久化，无法构成可用工具原型。",
+          "缺乏基本自测意识：没有任何验证测试，对核心边界问题毫无察觉。",
         ],
         referenced_files: ["app.py", "README.md"],
         next_round_focus: [],
         rubric_verdict: verdict,
         deliverables: {
           hasSubmission: true,
-          filename: "rough-script-demo.zip",
+          filename: "rough-aa-demo.zip",
           sizeBytes: buffer.byteLength,
           totalFiles: manifest.length,
           sourceFilesCount: 1,
@@ -589,7 +555,7 @@ export async function seedDemoSessions(): Promise<{ created: string[]; existing:
             { language: "python", count: 1 },
             { language: "markdown", count: 1 },
           ],
-          candidateNotes: "时间较紧，只实现了基础添加和冲突打印。",
+          candidateNotes: "时间较紧，只写了一个简单的均分打印脚本。",
           uploadedAt: iso(-152),
         },
       }),

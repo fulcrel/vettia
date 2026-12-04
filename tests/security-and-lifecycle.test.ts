@@ -42,17 +42,17 @@ describe("AI Interview Core Security & Lifecycle", () => {
     fs.rmSync(tmpDataDir, { recursive: true, force: true });
   });
 
-  it("seeds 5 open-ended AI-resistant project problems on fresh database", () => {
+  it("seeds 5 zero-barrier open-ended project problems on fresh database", () => {
     const problems = queryAll<{ id: string; slug: string; hidden_rubric: string }>(
       "SELECT id, slug, hidden_rubric FROM problems"
     );
     expect(problems.length).toBe(5);
     const slugs = new Set(problems.map((p) => p.slug));
-    expect(slugs.has("team-decision-hub")).toBe(true);
-    expect(slugs.has("personal-finance-clarity")).toBe(true);
-    expect(slugs.has("smart-schedule-tool")).toBe(true);
-    expect(slugs.has("dev-troubleshoot-companion")).toBe(true);
-    expect(slugs.has("knowledge-capture-retrieval")).toBe(true);
+    expect(slugs.has("coffee-order-board")).toBe(true);
+    expect(slugs.has("group-expense-splitter")).toBe(true);
+    expect(slugs.has("survey-form-builder")).toBe(true);
+    expect(slugs.has("short-link-analytics")).toBe(true);
+    expect(slugs.has("event-time-poll")).toBe(true);
     for (const p of problems) {
       expect(p.hidden_rubric).toContain("40/40/20");
     }
@@ -332,7 +332,7 @@ describe("AI Interview Core Security & Lifecycle", () => {
 
   it("strips hidden_rubric from candidate problem view to prevent prompt leakage", () => {
     const prob = queryOne<{ id: string; hidden_rubric: string }>(
-      "SELECT id, hidden_rubric FROM problems WHERE slug = 'smart-schedule-tool'"
+      "SELECT id, hidden_rubric FROM problems WHERE slug = 'coffee-order-board'"
     )!;
     expect(prob.hidden_rubric.length).toBeGreaterThan(20);
 

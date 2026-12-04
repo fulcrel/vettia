@@ -95,9 +95,9 @@ When deploying behind an HTTPS reverse proxy (Nginx / Caddy / Traefik), set `COO
   - Candidate `HL` / `LL` strictly evaluate the engineer — never polluted by file counts or microphone status.
   - Missing video or snapshots explicitly downgrade confidence (`LOW`) instead of fabricating scores.
   - One-click Markdown export for pasting directly into your ATS, Slack, Feishu, or Notion.
-- **Open-Ended Problem Bank (5 Built-In Project Briefs) & Chat Builder**
-  - Ships with **5 curated, open-ended real-world project briefs** designed to reveal end-to-end thinking (product scoping, MVP trade-offs, architecture design, logical rigor, and AI steering) rather than narrow sub-module puzzles: *Team Decision Amnesia*, *Personal / Group Expense Clarity*, *Scheduling Conflicts & Rescheduling*, *Production Troubleshooting Overload*, and *AI-Era Knowledge Capture & Trusted Retrieval*.
-  - Separates candidate-visible `description_md` (open real-world pain point, no rigid feature checklist) from server-only `hidden_rubric` (stripped at the API boundary), plus a multi-turn **Chat Problem Builder** aligned with 40/40/20.
+- **Open-Ended Problem Bank (5 Zero-Barrier Built-In Projects) & Chat Builder**
+  - Ships with **5 concrete, zero-domain-barrier open project prompts** anyone understands in 10 seconds — revealing product design, MVP scoping, architecture abstraction, logical rigor, and AI steering without penalizing unfamiliar domain jargon: *Coffee Shop Order & Prep Board*, *Group AA Expense Splitter*, *Lightweight Survey & Form Builder*, *Short Link & Analytics Tool*, and *Group Event Scheduling / Live Poll*.
+  - Separates candidate-visible `description_md` (clear project carrier, open design space, no rigid feature checklist) from server-only `hidden_rubric` (stripped at the API boundary), plus a multi-turn **Chat Problem Builder** aligned with 40/40/20.
 - **Resilient Dual-Track Browser Recording & Local Folder Delivery**
   - 10s real-time chunk uploads + IndexedDB offline queue (with direct upload fallback) + 20s first-chunk watchdog + auto-resume if screen share closes accidentally.
   - **30s Canvas JPEG dual-track snapshots**: preserves a reviewable visual timeline even if a browser codec fails.
