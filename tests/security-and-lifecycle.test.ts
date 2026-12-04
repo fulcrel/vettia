@@ -42,17 +42,17 @@ describe("AI Interview Core Security & Lifecycle", () => {
     fs.rmSync(tmpDataDir, { recursive: true, force: true });
   });
 
-  it("seeds 5 AI-resistant language-agnostic problems on fresh database", () => {
+  it("seeds 5 open-ended AI-resistant project problems on fresh database", () => {
     const problems = queryAll<{ id: string; slug: string; hidden_rubric: string }>(
       "SELECT id, slug, hidden_rubric FROM problems"
     );
     expect(problems.length).toBe(5);
     const slugs = new Set(problems.map((p) => p.slug));
+    expect(slugs.has("team-decision-hub")).toBe(true);
+    expect(slugs.has("personal-finance-clarity")).toBe(true);
     expect(slugs.has("smart-schedule-tool")).toBe(true);
-    expect(slugs.has("dirty-log-analyzer")).toBe(true);
-    expect(slugs.has("webhook-outbox-relay")).toBe(true);
-    expect(slugs.has("ledger-reconciliation-engine")).toBe(true);
-    expect(slugs.has("feature-flag-rule-engine")).toBe(true);
+    expect(slugs.has("dev-troubleshoot-companion")).toBe(true);
+    expect(slugs.has("knowledge-capture-retrieval")).toBe(true);
     for (const p of problems) {
       expect(p.hidden_rubric).toContain("40/40/20");
     }
