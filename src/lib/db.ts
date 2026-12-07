@@ -210,13 +210,13 @@ interface GlobalDbState {
   seeded: boolean;
 }
 
-const globalForDb = globalThis as unknown as { __aiInterviewDbState?: GlobalDbState };
+const globalForDb = globalThis as unknown as { __vettiaDbState?: GlobalDbState };
 
 function getState(): GlobalDbState {
-  if (!globalForDb.__aiInterviewDbState) {
-    globalForDb.__aiInterviewDbState = { db: null, dbPath: null, seeded: false };
+  if (!globalForDb.__vettiaDbState) {
+    globalForDb.__vettiaDbState = { db: null, dbPath: null, seeded: false };
   }
-  return globalForDb.__aiInterviewDbState;
+  return globalForDb.__vettiaDbState;
 }
 
 export function getDb(): DatabaseSync {

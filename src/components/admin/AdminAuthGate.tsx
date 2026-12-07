@@ -49,7 +49,7 @@ export function AdminAuthGate({
             <Video className="h-4 w-4" />
           </div>
           <div>
-            <div className="text-base font-bold text-slate-900">AI Interview 控制台</div>
+            <div className="text-base font-bold text-slate-900">Vettia 控制台</div>
             <div className="text-xs text-slate-500">
               {initialized ? "面试官 / HR 安全登录" : "首次启动：初始化管理员账号"}
             </div>

@@ -73,7 +73,7 @@ export async function mergeSegmentWithFfmpeg(
     throw new Error("Segment contains no uploaded chunks");
   }
 
-  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "ai-interview-seg-"));
+  const tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "vettia-seg-"));
   const rawPath = path.join(tmpDir, "raw.webm");
   const fixedPath = path.join(tmpDir, "fixed.webm");
 

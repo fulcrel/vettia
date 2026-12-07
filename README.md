@@ -1,13 +1,13 @@
-<h1 align="center">AI Interview</h1>
+<h1 align="center">Vettia</h1>
 
 <p align="center">
   <strong>Self-hosted, AI-era technical screening platform — let candidates solve real tasks in their own IDE &amp; AI tools, and get a structured 40/40/20 evaluation report automatically.</strong>
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/ai-interview" alt="MIT License" /></a>
-  <a href="https://github.com/heyudev/ai-interview/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/ai-interview/ci.yml?label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/heyudev/ai-interview/releases"><img src="https://img.shields.io/github/v/release/heyudev/ai-interview?include_prereleases" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/vettia" alt="MIT License" /></a>
+  <a href="https://github.com/heyudev/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/vettia/ci.yml?label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/heyudev/vettia/releases"><img src="https://img.shields.io/github/v/release/heyudev/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
 </p>
 
@@ -19,18 +19,18 @@
 </p>
 
 <p align="center">
-  <img src="./docs/assets/report-overview.png" alt="AI Interview 40/40/20 Evaluation Report Workbench" width="100%" />
+  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 Evaluation Report Workbench" width="100%" />
 </p>
 
 ---
 
-## Why AI Interview?
+## Why Vettia?
 
 Traditional technical screens either ban AI tools (testing memorized algorithms that no longer reflect daily engineering) or send unmonitored take-home assignments that can be solved in one prompt by a coding agent without revealing how the candidate thinks.
 
-**AI Interview** flips the first-round screen: give candidates a realistic, intentionally open-ended engineering problem via a **one-time expiring link**. They work locally with whatever language, IDE, and AI tools they prefer, record their screen and walkthrough, and submit their project folder. You receive a formal, auditable **40/40/20 Interview Evaluation Report** cleanly separated from code deliverables and process evidence.
+**Vettia** flips the first-round screen: give candidates a realistic, intentionally open-ended engineering problem via a **one-time expiring link**. They work locally with whatever language, IDE, and AI tools they prefer, record their screen and walkthrough, and submit their project folder. You receive a formal, auditable **40/40/20 Interview Evaluation Report** cleanly separated from code deliverables and process evidence.
 
-| Dimension | Algorithm Platforms | Unmonitored Take-Home | Live Coding Call | **AI Interview** |
+| Dimension | Algorithm Platforms | Unmonitored Take-Home | Live Coding Call | **Vettia** |
 |---|---|---|---|---|
 | Local IDE & any AI tools allowed | Usually blocked | Yes | Partial | **Yes (first-class)** |
 | Language / stack agnostic | Limited set | Yes | Yes | **Any language / CLI / Web** |
@@ -52,8 +52,8 @@ Traditional technical screens either ban AI tools (testing memorized algorithms 
 ### Option 1: Docker Compose (Recommended — includes `ffmpeg` & Node 22)
 
 ```bash
-git clone https://github.com/heyudev/ai-interview.git
-cd ai-interview
+git clone https://github.com/heyudev/vettia.git
+cd vettia
 docker compose up -d --build
 ```
 
@@ -120,7 +120,7 @@ When deploying behind an HTTPS reverse proxy (Nginx / Caddy / Traefik), set `COO
 <details>
 <summary><strong>Admin Console (Sessions, 1-Click Demo Samples, Problem Bank &amp; LLM Settings)</strong></summary>
 <p>
-  <img src="./docs/assets/admin-console.png" alt="AI Interview Admin Console" width="100%" />
+  <img src="./docs/assets/admin-console.png" alt="Vettia Admin Console" width="100%" />
 </p>
 </details>
 
@@ -154,7 +154,7 @@ pnpm build       # Production Next.js build
 ## Related Projects
 
 - [mindskill](https://github.com/heyudev/mindskill) — Auditable, testable persona compiler for AI agents that distills verified writings and notes into portable Agent Skills (zero dependencies).
-- [aqueduct](https://github.com/heyudev/aqueduct) — OpenAI-compatible LLM inference gateway backed by vLLM with unified API keys, routing, and quotas (pairs directly with AI Interview's custom gateway).
+- [aqueduct](https://github.com/heyudev/aqueduct) — OpenAI-compatible LLM inference gateway backed by vLLM with unified API keys, routing, and quotas (pairs directly with Vettia's custom gateway).
 - [keyward](https://github.com/heyudev/keyward) — Self-hosted, browser-encrypted local password manager (PBKDF2-SHA256 + AES-256-GCM, zero plaintext master password on server).
 
 ## License

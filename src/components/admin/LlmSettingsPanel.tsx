@@ -330,7 +330,7 @@ export function LlmSettingsPanel({ onSaved }: { onSaved?: () => Promise<void> })
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            密钥仅存于本地 data/ai-interview.db（已加入 .gitignore），绝不写入代码仓库
+            密钥仅存于本地 data/vettia.db（已加入 .gitignore），绝不写入代码仓库
           </div>
           <div className="flex items-center gap-2.5">
             <button

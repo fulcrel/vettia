@@ -1,13 +1,13 @@
-<h1 align="center">AI Interview</h1>
+<h1 align="center">Vettia</h1>
 
 <p align="center">
   <strong>面向 AI 时代的开源自部署技术一面平台 — 让候选人在本机用任意 IDE 与 AI 工具解决真实工程问题，自动产出 40/40/20 结构化正式面评报告。</strong>
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/ai-interview" alt="MIT License" /></a>
-  <a href="https://github.com/heyudev/ai-interview/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/ai-interview/ci.yml?label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/heyudev/ai-interview/releases"><img src="https://img.shields.io/github/v/release/heyudev/ai-interview?include_prereleases" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/vettia" alt="MIT License" /></a>
+  <a href="https://github.com/heyudev/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/vettia/ci.yml?label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/heyudev/vettia/releases"><img src="https://img.shields.io/github/v/release/heyudev/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
 </p>
 
@@ -19,18 +19,18 @@
 </p>
 
 <p align="center">
-  <img src="./docs/assets/report-overview.png" alt="AI Interview 40/40/20 面试评价报告工作台" width="100%" />
+  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 面试评价报告工作台" width="100%" />
 </p>
 
 ---
 
-## 为什么做 AI Interview？
+## 为什么做 Vettia？
 
 传统的研发一面往往陷入两个极端：要么禁用 AI 考背诵算法（与真实工程脱节），要么发一份无过程记录的 Take-Home 作业（候选人整段丢给 Coding Agent 生成后根本看不出思考深度与代码掌控力）。
 
-**AI Interview** 采用更贴近 AI 时代真实研发的方式：面试官一键签发**带有效期的一次性安全链接**；候选人在本机使用最顺手的语言、IDE 和任意 AI 工具解决刻意留白的端到端工程题、本地跑通并录屏演示；后台自动产出严格区分“对人能力评价”与“客观交付证据”的**《技术一面面试评价报告》**。
+**Vettia** 采用更贴近 AI 时代真实研发的方式：面试官一键签发**带有效期的一次性安全链接**；候选人在本机使用最顺手的语言、IDE 和任意 AI 工具解决刻意留白的端到端工程题、本地跑通并录屏演示；后台自动产出严格区分“对人能力评价”与“客观交付证据”的**《技术一面面试评价报告》**。
 
-| 对比维度 | 传统算法刷题平台 | 普通 Take-Home 作业 | 实时视频写代码 | **AI Interview** |
+| 对比维度 | 传统算法刷题平台 | 普通 Take-Home 作业 | 实时视频写代码 | **Vettia** |
 |---|---|---|---|---|
 | 允许本机 IDE 与任意 AI 工具 | 通常禁用 | 允许 | 部分受限 | **原生鼓励，直接考察协作能力** |
 | 岗位与语言限制 | 仅限指定语言/题型 | 不限 | 不限 | **全技术岗通用（CLI / Web / 任意栈）** |
@@ -52,8 +52,8 @@
 ### 方式一：Docker Compose（推荐，内置 Node 22 与 `ffmpeg`）
 
 ```bash
-git clone https://github.com/heyudev/ai-interview.git
-cd ai-interview
+git clone https://github.com/heyudev/vettia.git
+cd vettia
 docker compose up -d --build
 ```
 
@@ -153,7 +153,7 @@ pnpm build       # Next.js 生产构建
 ## 相关项目
 
 - [mindskill](https://github.com/heyudev/mindskill) — 可审计、可测试的 AI Agent 人格与方法论编译器，将经过核验的文档、笔记与对话提炼为可移植 Agent Skills（零外部依赖）。
-- [aqueduct](https://github.com/heyudev/aqueduct) — 基于 vLLM 的 OpenAI 兼容大模型推理网关，统一签发 Key、路由与配额（可直接作为 AI Interview 的自建模型后端）。
+- [aqueduct](https://github.com/heyudev/aqueduct) — 基于 vLLM 的 OpenAI 兼容大模型推理网关，统一签发 Key、路由与配额（可直接作为 Vettia 的自建模型后端）。
 - [keyward](https://github.com/heyudev/keyward) — 本地自部署的浏览器端加密密码管理器（PBKDF2-SHA256 + AES-256-GCM，服务端只存密文、主密码不落盘）。
 
 ## 开源协议

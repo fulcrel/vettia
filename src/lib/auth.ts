@@ -6,8 +6,8 @@ import { queryOne, runSql } from "./db";
 import { ensureSeeded } from "./seed";
 import type { InterviewSessionRecord } from "./types";
 
-export const ADMIN_COOKIE_NAME = "ai_interview_admin_sid";
-export const CANDIDATE_COOKIE_NAME = "ai_interview_candidate_sid";
+export const ADMIN_COOKIE_NAME = "vettia_admin_sid";
+export const CANDIDATE_COOKIE_NAME = "vettia_candidate_sid";
 
 export interface AdminUser {
   id: string;

@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 function parseIntEnv(key: string, fallback: number): number {
@@ -7,12 +8,22 @@ function parseIntEnv(key: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
+function resolveDbPath(dataDir: string): string {
+  if (process.env.DB_PATH) return path.resolve(process.env.DB_PATH);
+  const nextPath = path.join(dataDir, "vettia.db");
+  const legacyPath = path.join(dataDir, "ai-interview.db");
+  if (!fs.existsSync(nextPath) && fs.existsSync(legacyPath)) {
+    return legacyPath;
+  }
+  return nextPath;
+}
+
 export function getConfig() {
   const dataDir = path.resolve(process.env.DATA_DIR || path.join(process.cwd(), "data"));
   return {
     appBaseUrl: (process.env.APP_BASE_URL || "http://127.0.0.1:3200").replace(/\/+$/, ""),
     dataDir,
-    dbPath: path.join(dataDir, "ai-interview.db"),
+    dbPath: resolveDbPath(dataDir),
     storageDir: path.join(dataDir, "storage"),
     cookieSecure: process.env.COOKIE_SECURE === "true",
     maxChunkBytes: parseIntEnv("MAX_CHUNK_BYTES", 20 * 1024 * 1024),

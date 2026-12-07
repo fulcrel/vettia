@@ -138,7 +138,7 @@ export function AdminConsoleClient() {
                 <Video className="h-4 w-4" />
               </div>
               <span className="text-sm font-bold tracking-tight text-slate-900">
-                AI Interview 控制台
+                Vettia 控制台
               </span>
             </div>
 

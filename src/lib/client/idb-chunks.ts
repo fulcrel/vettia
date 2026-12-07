@@ -7,7 +7,7 @@ export interface PendingChunkItem {
   createdAt: number;
 }
 
-const DB_NAME = "ai_interview_recorder_v1";
+const DB_NAME = "vettia_recorder_v1";
 const STORE_NAME = "pending_chunks";
 
 function openIdb(): Promise<IDBDatabase> {

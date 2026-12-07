@@ -25,11 +25,11 @@ import {
 import { storage } from "@/lib/storage";
 import { inspectCodeZipBuffer, readFileFromZipBuffer } from "@/lib/zip";
 
-describe("AI Interview Core Security & Lifecycle", () => {
+describe("Vettia Core Security & Lifecycle", () => {
   let tmpDataDir: string;
 
   beforeEach(() => {
-    tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "ai-interview-test-"));
+    tmpDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "vettia-test-"));
     process.env.DATA_DIR = tmpDataDir;
     process.env.OPENAI_API_KEY = "";
     closeDbForTests();

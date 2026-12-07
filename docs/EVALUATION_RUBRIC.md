@@ -1,6 +1,6 @@
 # AI 时代技术一面评判标准体系（v3.0 · 40/40/20 三维正交版）
 
-本文档定义了 `ai-interview` 内置的自动化技术一面评判标准，已固化在评估引擎（`src/lib/dimensions.ts`、`src/lib/processor.ts`）与 Chat 出题助手中。
+本文档定义了 `Vettia` 内置的自动化技术一面评判标准，已固化在评估引擎（`src/lib/dimensions.ts`、`src/lib/processor.ts`）与 Chat 出题助手中。
 
 ## 1. 行业实践依据与核心人才观
 

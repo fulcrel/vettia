@@ -1,5 +1,5 @@
 services:
-  ai-interview:
+  vettia:
     build: .
     ports:
       - "3200:3200"
@@ -12,8 +12,8 @@ services:
       # - OPENAI_API_KEY=
       # - EVAL_MODEL=gpt-4.1-mini
     volumes:
-      - ai_interview_data:/app/data
+      - vettia_data:/app/data
     restart: unless-stopped
 
 volumes:
-  ai_interview_data:
+  vettia_data:
