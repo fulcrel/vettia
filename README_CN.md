@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="MIT License" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
   <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
@@ -157,6 +157,12 @@ pnpm build       # Next.js 生产构建
 
 ---
 
+## 托管云与企业私有化需求（早期征集）
+
+Vettia 核心版采用 **Apache-2.0** 协议永久开源免费自部署。如果你们团队需要免运维的**托管云版本**（按面试场次买断额度包、不收月租）或**企业私有化能力**（SSO/OIDC、多面试官 RBAC 权限、飞书招聘 / Moka / Greenhouse ATS 集成、Postgres + S3 集群存储），欢迎在 [GitHub Discussions](https://github.com/fulcrel/vettia/discussions) 告诉我们你的招聘量与核心诉求。
+
+---
+
 ## 相关项目
 
 - [mindskill](https://github.com/fulcrel/mindskill) — 可审计、可测试的 AI Agent 人格与方法论编译器，将经过核验的文档、笔记与对话提炼为可移植 Agent Skills（零外部依赖）。
@@ -165,4 +171,4 @@ pnpm build       # Next.js 生产构建
 
 ## 开源协议
 
-[MIT](./LICENSE)
+[Apache-2.0](./LICENSE) — Copyright © 2026 Fulcrel.

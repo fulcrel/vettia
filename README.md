@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="MIT License" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
   <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
@@ -158,6 +158,12 @@ pnpm build       # Production Next.js build
 
 ---
 
+## Managed Cloud & Enterprise (Early Interest)
+
+Vettia Core is free and open-source under **Apache-2.0** for self-hosting. If your team wants a zero-ops **Managed Cloud** (pay-per-interview credit packs, no monthly lock-in) or **Enterprise Self-Hosted** features (SSO/OIDC, multi-interviewer RBAC, Greenhouse / Lever / Feishu ATS integrations, Postgres + S3 storage), share your team size and workflow in [GitHub Discussions](https://github.com/fulcrel/vettia/discussions).
+
+---
+
 ## Related Projects
 
 - [mindskill](https://github.com/fulcrel/mindskill) — Auditable, testable persona compiler for AI agents that distills verified writings and notes into portable Agent Skills (zero dependencies).
@@ -166,4 +172,4 @@ pnpm build       # Production Next.js build
 
 ## License
 
-[MIT](./LICENSE)
+[Apache-2.0](./LICENSE) — Copyright © 2026 Fulcrel.

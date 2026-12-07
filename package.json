@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Open-source AI-era technical screening platform: let candidates code locally with any IDE & AI tools, record resilient screen sessions, and automatically produce structured 40/40/20 interview evaluation reports.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.12.0"
   },
