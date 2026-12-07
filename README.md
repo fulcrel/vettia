@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 Evaluation Report Workbench" width="100%" />
+  <img src="./docs/assets/demo.gif" alt="Vettia Interactive Walkthrough — 40/40/20 Evaluation Report & Code Workbench" width="100%" />
 </p>
 
 ---
@@ -109,6 +109,13 @@ When deploying behind an HTTPS reverse proxy (Nginx / Caddy / Traefik), set `COO
 ---
 
 ## More Screenshots
+
+<details>
+<summary><strong>40/40/20 Evaluation Report Overview (High-Resolution Static View)</strong></summary>
+<p>
+  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 Evaluation Report Workbench" width="100%" />
+</p>
+</details>
 
 <details>
 <summary><strong>Full-Width Code &amp; Evidence Workbench (with AI citation tags &amp; file filter)</strong></summary>

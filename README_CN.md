@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 面试评价报告工作台" width="100%" />
+  <img src="./docs/assets/demo.gif" alt="Vettia 交互演示 — 40/40/20 面试评价报告与代码工作台" width="100%" />
 </p>
 
 ---
@@ -108,6 +108,13 @@ pnpm seed:demo
 ---
 
 ## 更多界面预览
+
+<details>
+<summary><strong>40/40/20 正式面试评价报告（高清静态大图）</strong></summary>
+<p>
+  <img src="./docs/assets/report-overview.png" alt="Vettia 40/40/20 面试评价报告工作台" width="100%" />
+</p>
+</details>
 
 <details>
 <summary><strong>全宽代码浏览器与交付证据工作台（支持文件名过滤与 AI 引用标记）</strong></summary>
