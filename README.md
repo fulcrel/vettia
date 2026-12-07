@@ -5,9 +5,9 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/vettia" alt="MIT License" /></a>
-  <a href="https://github.com/heyudev/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/vettia/ci.yml?label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/heyudev/vettia/releases"><img src="https://img.shields.io/github/v/release/heyudev/vettia?include_prereleases" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="MIT License" /></a>
+  <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
 </p>
 
@@ -52,7 +52,7 @@ Traditional technical screens either ban AI tools (testing memorized algorithms 
 ### Option 1: Docker Compose (Recommended — includes `ffmpeg` & Node 22)
 
 ```bash
-git clone https://github.com/heyudev/vettia.git
+git clone https://github.com/fulcrel/vettia.git
 cd vettia
 docker compose up -d --build
 ```
@@ -153,7 +153,7 @@ pnpm build       # Production Next.js build
 
 ## Related Projects
 
-- [mindskill](https://github.com/heyudev/mindskill) — Auditable, testable persona compiler for AI agents that distills verified writings and notes into portable Agent Skills (zero dependencies).
+- [mindskill](https://github.com/fulcrel/mindskill) — Auditable, testable persona compiler for AI agents that distills verified writings and notes into portable Agent Skills (zero dependencies).
 - [aqueduct](https://github.com/heyudev/aqueduct) — OpenAI-compatible LLM inference gateway backed by vLLM with unified API keys, routing, and quotas (pairs directly with Vettia's custom gateway).
 - [keyward](https://github.com/heyudev/keyward) — Self-hosted, browser-encrypted local password manager (PBKDF2-SHA256 + AES-256-GCM, zero plaintext master password on server).
 

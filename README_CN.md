@@ -5,9 +5,9 @@
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/heyudev/vettia" alt="MIT License" /></a>
-  <a href="https://github.com/heyudev/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/heyudev/vettia/ci.yml?label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/heyudev/vettia/releases"><img src="https://img.shields.io/github/v/release/heyudev/vettia?include_prereleases" alt="Release" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="MIT License" /></a>
+  <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.12-339933?logo=node.js&logoColor=white" alt="Node >= 22.12" />
 </p>
 
@@ -52,7 +52,7 @@
 ### 方式一：Docker Compose（推荐，内置 Node 22 与 `ffmpeg`）
 
 ```bash
-git clone https://github.com/heyudev/vettia.git
+git clone https://github.com/fulcrel/vettia.git
 cd vettia
 docker compose up -d --build
 ```
@@ -152,7 +152,7 @@ pnpm build       # Next.js 生产构建
 
 ## 相关项目
 
-- [mindskill](https://github.com/heyudev/mindskill) — 可审计、可测试的 AI Agent 人格与方法论编译器，将经过核验的文档、笔记与对话提炼为可移植 Agent Skills（零外部依赖）。
+- [mindskill](https://github.com/fulcrel/mindskill) — 可审计、可测试的 AI Agent 人格与方法论编译器，将经过核验的文档、笔记与对话提炼为可移植 Agent Skills（零外部依赖）。
 - [aqueduct](https://github.com/heyudev/aqueduct) — 基于 vLLM 的 OpenAI 兼容大模型推理网关，统一签发 Key、路由与配额（可直接作为 Vettia 的自建模型后端）。
 - [keyward](https://github.com/heyudev/keyward) — 本地自部署的浏览器端加密密码管理器（PBKDF2-SHA256 + AES-256-GCM，服务端只存密文、主密码不落盘）。
 
