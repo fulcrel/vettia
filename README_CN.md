@@ -159,7 +159,7 @@ pnpm build       # Next.js 生产构建
 
 ## 托管云与企业私有化需求（早期征集）
 
-Vettia 核心版采用 **Apache-2.0** 协议永久开源免费自部署。如果你们团队需要免运维的**托管云版本**（按面试场次买断额度包、不收月租）或**企业私有化能力**（SSO/OIDC、多面试官 RBAC 权限、飞书招聘 / Moka / Greenhouse ATS 集成、Postgres + S3 集群存储），欢迎在 [GitHub Discussions](https://github.com/fulcrel/vettia/discussions) 告诉我们你的招聘量与核心诉求。
+Vettia 核心版采用 **Apache-2.0** 协议永久开源免费自部署。如果你们团队需要免运维的**托管云版本**（按面试场次买断额度包、不收月租）或**企业私有化能力**（SSO/OIDC、多面试官 RBAC 权限、飞书招聘 / Moka / Greenhouse ATS 集成、Postgres + S3 集群存储），欢迎在 [GitHub Discussions](https://github.com/fulcrel/vettia/discussions/1) 告诉我们你的招聘量与核心诉求。
 
 ---
 
