@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://fulcrel.com/vettia"><img src="https://img.shields.io/badge/demo-fulcrel.com%2Fvettia-4f46e5" alt="在线交互演示" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
   <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
@@ -12,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://fulcrel.com/vettia"><strong>在线交互演示</strong></a> ·
   <a href="./README.md">English</a> ·
   <a href="./README_CN.md">简体中文</a> ·
   <a href="./docs/EVALUATION_RUBRIC.md">40/40/20 评判标准</a> ·
@@ -48,6 +50,8 @@
 ---
 
 ## 30 秒快速开始
+
+> **只想先体验界面？** 直接在浏览器打开免部署 **[在线交互式 40/40/20 面评工作台 Demo](https://fulcrel.com/vettia)**。
 
 ### 方式一：Docker Compose（推荐，内置 Node 22 与 `ffmpeg`）
 

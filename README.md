@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://fulcrel.com/vettia"><img src="https://img.shields.io/badge/demo-fulcrel.com%2Fvettia-4f46e5" alt="Live Interactive Demo" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/fulcrel/vettia" alt="Apache-2.0 License" /></a>
   <a href="https://github.com/fulcrel/vettia/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fulcrel/vettia/ci.yml?label=CI" alt="CI Status" /></a>
   <a href="https://github.com/fulcrel/vettia/releases"><img src="https://img.shields.io/github/v/release/fulcrel/vettia?include_prereleases" alt="Release" /></a>
@@ -12,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://fulcrel.com/vettia"><strong>Live Interactive Demo</strong></a> ·
   <a href="./README.md">English</a> ·
   <a href="./README_CN.md">简体中文</a> ·
   <a href="./docs/EVALUATION_RUBRIC.md">40/40/20 Rubric</a> ·
@@ -48,6 +50,8 @@ Traditional technical screens either ban AI tools (testing memorized algorithms 
 ---
 
 ## 30-Second Quick Start
+
+> **Just want to inspect the UI first?** Try the zero-install **[Interactive 40/40/20 Evaluation Workbench Demo](https://fulcrel.com/vettia)** directly in your browser.
 
 ### Option 1: Docker Compose (Recommended — includes `ffmpeg` & Node 22)
 
